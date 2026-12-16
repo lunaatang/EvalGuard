@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvalGuard · 浏览器交互回归</title>
+<style>
+  body{max-width:950px;margin:36px auto;padding:0 16px;font:14px/1.6 system-ui,sans-serif;color:#17312c}
+  h1{font-size:24px}pre{background:#f1f7f4;border-radius:8px;padding:16px;line-height:1.7}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  iframe{height:845px;display:block;border:0;transform:scale(.5);transform-origin:0 0}
+  #host{overflow:hidden;height:440px}
+</style>
+<h1>EvalGuard 浏览器回归测试</h1>
+<p>自动运行合成用例，下载文件仅在内存中核对。请在本机 HTTP 服务中打开本页，无需选择文件。</p>
+<pre id="log" role="status">准备合成数据…</pre>
+<div id="host"></div>
+<script>
+'use strict';
+const host=document.getElementById('host'), log=document.getElementById('log');
+const lines=[];
+let failures=0, frame, w, d, captured, downloads, runtimeErrors=0;
+const $=s=>d.querySelector(s), all=s=>Array.from(d.querySelectorAll(s));
+const pause=(ms=50)=>new Promise(resolve=>setTimeout(resolve,ms));
+const shown=el=>el && el.getClientRects().length && w.getComputedStyle(el).visibility!=='hidden';
+const cmd=name=>all('[data-cmd="'+name+'"]').find(shown);
+const count=()=>$('#count')?.textContent.trim();
+const modal=()=>$('dialog[open],[role=dialog]:not([hidden])');
+const text=()=>d.body.innerText;
+const taskText=()=>$('#tasklist')?.innerText || '';
+function ensure(ok,label){if(!ok)throw new Error(label);}
+function report(ok,label){
+  if(!ok)failures++;
+  lines.push((ok?'PASS  ':'FAIL  ')+label);
+  log.textContent=lines.join('\n');
+}
+async function waitFor(predicate,label,max=2300){
+  const end=performance.now()+max;
+  while(!predicate()){
+    if(performance.now()>end)throw new Error(label);
+    await pause(30);
+  }
+}
+function click(name){
+  const el=cmd(name);
+  ensure(el && !el.disabled && !el.closest('[inert]'),'不可操作 '+name);
+  el.click();
+}
+function query(value){
+  const el=$('#query');
+  ensure(el,'缺少搜索框');
+  el.value=value;
+  el.dispatchEvent(new w.Event('input',{bubbles:true}));
+}
+function dismiss(){
+  if(!modal())return;
+  if(cmd('dismiss'))click('dismiss');
+  else if(typeof modal().close==='function')modal().close();
+  else throw new Error('弹窗无法关闭');
+}
+function fit(label){
+  const root=d.documentElement;
+  ensure(root.scrollWidth<=w.innerWidth+1,label+' 横向溢出 '+root.scrollWidth+'px');
+  if(modal()){
+    const r=modal().getBoundingClientRect();
+    ensure(r.left>=-1 && r.right<=w.innerWidth+1 && r.top>=-1 && r.bottom<=w.innerHeight+1,label+' 弹窗越界');
+  }
+}
+function reachable(name){
+  const el=cmd(name);
+  ensure(el && !el.disabled && !el.closest('[inert]'),'控件不可用 '+name);
+  const r=el.getBoundingClientRect();
+  const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
+  ensure(r.left>=-1&&r.right<=w.innerWidth+1&&r.top>=-1&&r.bottom<=w.innerHeight+1,'按钮越界 '+name);
+  ensure(el.contains(d.elementFromPoint(x,y)),'按钮中心被遮挡 '+name);
+}
+async function mount(width){
+  frame=document.createElement('iframe');
+  frame.title='合成样本测试页';
+  frame.width=String(width);
+  frame.setAttribute('height','845');
+  const loaded=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('页面未加载')),5500);
+    frame.onload=()=>{clearTimeout(timer);resolve()};
+  });
+  frame.src='../demo/index.html';
+  host.replaceChildren(frame);
+  await loaded;
+  w=frame.contentWindow;d=frame.contentDocument;
+  ensure(d && d.body,'请通过同源 HTTP 打开本页和演示');
+  captured=null;downloads=0;
+  w.addEventListener('error',()=>runtimeErrors++);
+  w.addEventListener('unhandledrejection',()=>runtimeErrors++);
+  const create=w.URL.createObjectURL.bind(w.URL);
+  w.URL.createObjectURL=blob=>{captured=blob;return create(blob)};
+  const original=w.HTMLAnchorElement.prototype.click;
+  w.HTMLAnchorElement.prototype.click=function(){
+    if(this.hasAttribute('download')||this.protocol==='blob:'){downloads++;return}
+    return original.call(this);
+  };
+  await waitFor(()=>cmd('import') && $('#count'),'未加载演示的导入入口');
+  await pause();
+}
+async function suite(label,action,width=1376){
+  try{
+    await mount(width);
+    await action();
+    report(true,label);
+  }catch(err){
+    const msg=String(err.message||'执行失败').replace(/[\r\n]/g,' ').slice(0,90);
+    report(false,label+' · '+msg);
+  }
+}
+const row=(i=1,overrides={})=>({
+  uid:'sample_'+String(i).padStart(4,'0'),problem_id:'p00'+i,problem_group_id:'group_aaa'+i,
+  domain:'geometry',dataset:'geometry_fixture',source:'model_x',split:'train',
+  proof_label:'incorrect',label_source:'human_confirmed',statement:'合成题目 '+i,
+  steps:['第1步','第2步'],gold:[1,-1],...overrides
+});
+const jsonl=(...rows)=>rows.map(v=>JSON.stringify(v)).join('\n')+'\n';
+const clean=jsonl(row(),row(2,{proof_label:'correct_complete',gold:[1,0]}));
+const payload='<svg data-eg-probe="test" onload="window.__egProbe=1"></svg>';
+const gapped=jsonl(
+  row(1,{statement:'合成题目'+payload,steps:['合成步骤甲','合成步骤乙'+payload,'合成步骤丙'],gold:[-1,null,1]}),
+  row(2,{steps:['另一条A','另一条B','另一条C'],gold:[1,null,-1]})
+);
+async function choose(name,raw){
+  click('import');
+  await waitFor(()=>modal() && $('#file'),'缺少文件选择器');
+  const input=$('#file'),transfer=new w.DataTransfer();
+  ensure(input.type==='file','文件选择器类型错误');
+  transfer.items.add(new w.File([raw],name,{type:'application/x-ndjson'}));
+  input.files=transfer.files;
+  for(const type of ['input','change'])input.dispatchEvent(new w.Event(type,{bubbles:true}));
+  await pause();
+  ensure(modal(),'选择文件后没有等待用户发起检查');
+  fit('选文件');
+}
+async function loadFile(name,raw){
+  await choose(name,raw);
+  await waitFor(()=>cmd('run')&&!cmd('run').disabled,'无法启动检查');
+  click('run');
+  await waitFor(()=>!modal()&&text().includes(name),'没有进入该文件的报告 '+name);
+  ensure(!text().includes('可以入库'),'错误显示可以入库');
+  fit('导入报告');
+}
+async function openReview(){
+  click('review');
+  await waitFor(()=>$('#query') && $('.proofItem'),'复核列表为空');
+}
+async function suiteLayout(width){
+  const metrics=[];
+  const test=(ok,hint)=>{if(!ok)metrics.push(hint)};
+  fit('总览');
+  test(count()==='0','初始篮');
+  click('basket');await pause();
+  test(modal()&&/还没有|暂无|空|尚未|没有反馈|未添加|还未/.test(modal().innerText),'空反馈提示');
+  test(!cmd('export')||cmd('export').disabled,'空篮可导出');
+  fit('空篮');dismiss();
+  await choose('layout.jsonl',clean);
+  reachable('run');dismiss();
+  await openReview();
+  fit('复核');
+  test(all('.proofItem').length===8,'应列出 8 份缺标证明');
+  click('mode:after');await pause();
+  test(all('.proofItem').length===3,'筛选后应为 3 份');
+  $('.proofItem').click();await pause();
+  fit('详情');reachable('feedback');
+  click('feedback');await pause();
+  fit('填写反馈');reachable('save');dismiss();
+  ensure(!metrics.length,metrics.join(' / '));
+}
+async function inspectBadFile(name,raw){
+  await choose(name,raw);
+  if(cmd('run') && !cmd('run').disabled)click('run');
+  const failed=()=>modal()&&/空文件|文件为空|文件内容为空|没有内容|不能为[空零]|不可为空|未包含|格式错误|读取失败|文件无内容|内容为空|无有效/.test(modal().innerText);
+  await waitFor(()=>failed() || (!modal()&&text().includes(name)),'没有出错提示或报告');
+  if(!modal()){
+    ensure(/JSON|空文件|空行|解析失败|读取失败|文件为空|无有效|EG-01/.test(taskText()),'缺少解析异常');
+    ensure(!text().includes('可以入库'),'异常文件错误放行');
+  }
+}
+async function exportFlow(){
+  await loadFile('gaps.jsonl',gapped);
+  ensure(/部分步骤没有标签|步骤缺标|步骤缺少标签|EG-05/.test(taskText()),'未识别缺标');
+  await openReview();
+  query('NO_SUCH_UID');await pause();
+  ensure(!$('.proofItem')&&/没有匹配|未找到|暂无|无匹配|没有找到|没有结果/.test(text()),'搜索无结果提示错误');
+  query('sample_0001');await pause();
+  ensure(all('.proofItem').length===1 && /sample_0001/i.test($('.proofItem').innerText),'UID 搜索不准确');
+  $('.proofItem').click();await pause();
+  ensure(!w.__egProbe&&!$('[data-eg-probe]'),'输入被解析成 HTML');
+  ensure(text().includes('合成步骤乙'),'没有渲染导入的步骤文本');
+  click('feedback');await pause();
+  click('save');await waitFor(()=>count()==='1'&&!modal(),'默认未加入一份反馈');
+  click('basket');await pause();
+  ensure(/sample_0001/i.test(modal().innerText),'反馈篮不含当前 UID');
+  ensure(!w.__egProbe&&!$('[data-eg-probe]'),'反馈篮渲染注入');
+  captured=null;downloads=0;
+  click('export');
+  await waitFor(()=>captured && downloads===1,'未捕获单次下载');
+  const raw=await captured.text(), data=JSON.parse(raw);
+  ensure(data.report_id && data.data_version===null && Array.isArray(data.groups) && data.groups.length,'缺少报告标识、版本或分组');
+  ensure(data.groups.every(g=>g.rule_id&&Array.isArray(g.items)),'反馈分组缺规则或条目');
+  const items=data.groups.flatMap(g=>g.items);
+  ensure(items.length===1&&items[0].uid==='sample_0001','导出 UID 或条数不符');
+  ensure(items[0].ranges?.length>0&&JSON.stringify(items[0].ranges).includes('2'),'导出缺标范围不符');
+  ensure(!/合成题目|合成步骤|data-eg-probe/.test(raw),'导出含原始题目或步骤');
+  report(true,'合成缺标文件 → 搜索 → 反馈 → 截获分组 JSON，无证明原文');
+  click('saved');
+  ensure(!modal(),'确认已保存后应关闭弹窗');
+  if(cmd('home'))click('home');
+  await loadFile('another.jsonl',clean);
+  ensure(count()==='0','换报告后反馈未清空');
+  click('basket');await pause();
+  ensure(!/sample_0001/i.test(modal().innerText),'换报告后反馈项残留');
+}
+async function run(){
+  for(const width of [1376,1024,768,390,320]){
+    await suite(width+'px 总览、导入、空反馈篮、8→3 筛选、详情及反馈按钮',()=>suiteLayout(width),width);
+  }
+  await suite('合法 JSONL 含标签 0，仍暂缓入库',async()=>{
+    await loadFile('clean.jsonl',clean);
+    ensure(text().includes('暂缓入库'),'缺少暂缓入库状态');
+    ensure(!/部分步骤没有标签|标签来源缺失|同题组跨集合/.test(taskText()),'合法样本被标错');
+  });
+  await suite('未记录标签来源',async()=>{
+    await loadFile('source.jsonl',jsonl(row(1,{label_source:'not_recorded_in_delivery'})));
+    ensure(/标签来源缺失|必填字段与结构/.test(taskText()),'缺少来源问题');
+  });
+  await suite('同题组跨训练与测试集合',async()=>{
+    await loadFile('cross.jsonl',jsonl(row(),row(2,{problem_id:'p001',problem_group_id:'group_aaa1',split:'test'})));
+    ensure(/同题组跨集合/.test(taskText()),'漏检题组交叉');
+  });
+  await suite('结构异常与正常行共存',async()=>{
+    await loadFile('shape.jsonl',jsonl(row(),row(2,{gold:[1]})));
+    ensure(/必填字段与结构|EG-02/.test(taskText()),'未识别长度不一致');
+  });
+  await suite('空文件反馈',()=>inspectBadFile('empty.jsonl',''));
+  await suite('损坏行与正常 JSONL 行混合',()=>inspectBadFile('broken.jsonl','{"uid":\n'+clean));
+  await suite('移动端缺标文件与文本注入防护',async()=>{
+    await loadFile('mobile.jsonl',gapped);
+    await openReview();
+    query('sample_0001');await pause();
+    $('.proofItem').click();await pause();
+    fit('手机端证明');reachable('feedback');
+    ensure(text().includes('合成步骤乙')&&!w.__egProbe&&!$('[data-eg-probe]'),'注入或步骤丢失');
+  },390);
+  await suite('导出后切换文件清空旧反馈',exportFlow);
+  await suite('模拟分组 6 + 2 和 24 步，分段缺标可独立反馈',async()=>{
+    click('summary');
+    ensure(modal().innerText.includes('6 份 · 18 步') && modal().innerText.includes('2 份 · 6 步'),'分组数量');
+    click('ask:r7');click('save');ensure(count()==='2','分段未反馈');
+    click('basket');click('export');const v=JSON.parse(await captured.text());
+    ensure(v.total_unlabeled_steps===6&&v.groups.length===1&&v.groups[0].items.every(x=>x.ranges.length===2),'分段导出');
+    dismiss();await openReview();click('open:r1');click('feedback');
+    $('#note').value='仅限第一份';click('save');click('feedback');
+    ensure(all('input[name=scope]').length===1&&$('#note').value==='仅限第一份','重新编辑时不得覆盖其他反馈');
+    dismiss();click('home');click('summary');click('ask:r1');
+    ensure($('#preview').innerText.includes('5 份 · 15 步')&&!$('#preview').innerText.includes('GEO-001'),'未排除已有反馈');
+    click('save');click('basket');click('export');const full=JSON.parse(await captured.text());
+    const prior=full.groups.find(g=>g.note==='仅限第一份');
+    ensure(full.total_proofs===8&&full.total_unlabeled_steps===24&&prior?.items.length===1&&prior.items[0].uid==='GEO-001','批量补发丢失或复制已有备注');
+  });
+  await suite('3 / 8 → 一组 9 步，单条备注不扩散，未导出换批提醒',async()=>{
+    await openReview();click('mode:after');click('feedback');
+    ensure(modal().innerText.includes('3 份已标部分未见错误'),'未展示反证');
+    $('#note').value='私人单条备注';
+    $('input[value="local"]').click();
+    ensure(!$('#note').value&&$('#preview').innerText.includes('3 份 · 9 步'),'备注继承或范围错误');
+    click('save');ensure(count()==='3','反馈份数');
+    click('mode:not');ensure(all('.proofItem').length===5,'剩余份数错误');
+    click('import');ensure(cmd('proceed'),'没有切换提醒');dismiss();ensure(count()==='3','取消换批丢失反馈');
+    click('basket');click('export');let v=JSON.parse(await captured.text());
+    ensure(v.groups.length===1&&v.total_proofs===3&&v.total_unlabeled_steps===9&&!JSON.stringify(v).includes('私人单条备注'),'导出反馈错误');
+    ensure(v.groups[0].items.map(x=>x.uid).join()==='GEO-001,GEO-003,GEO-005'&&v.groups[0].rule_id==='EG-05','分组名单或规则错误');
+  });
+  await suite('同名同版本、相同 UID 换报告隔离，文件指纹与报告编号',async()=>{
+    const raw=jsonl(row(1,{data_version:'TRAIN-01',gold:[-1,null]}));
+    await loadFile('same.jsonl',raw);
+    click('results');let a=JSON.parse(await captured.text());
+    ensure(a.sha256?.length===64&&a.data_version==='TRAIN-01','指纹或版本缺失');
+    await openReview();click('feedback');click('save');click('basket');click('export');
+    let f=JSON.parse(await captured.text());
+    ensure(a.report_id===f.report_id&&f.groups[0].generated_at===a.generated_at&&f.groups[0].data_version==='TRAIN-01','报告和反馈对应失败');click('saved');click('home');
+    await loadFile('same.jsonl',raw);click('results');let b=JSON.parse(await captured.text());
+    ensure(b.sha256===a.sha256&&b.report_id!==a.report_id&&count()==='0','报告未隔离');
+  });
+  await suite('内置三条样例和检查结果均可复核',async()=>{
+    click('import');click('sample');await waitFor(()=>!modal(),'样例未导入');click('results');
+    let out=JSON.parse(await captured.text());
+    ensure(out.issues.length===2&&out.issues.find(t=>t.rule==='EG-02')?.uid==='sample_0003'&&out.issues.find(t=>t.rule==='EG-05')?.steps.join()==='3,4'&&out.data_version===null,'样例处理错误');
+    ensure(!/正方形的边长|勾股定理|判断 57 是否/.test(JSON.stringify(out))&&out.checks.filter(t=>t.status==='info').length===3,'导出范围错误')
+  });
+  await suite('缺标在 train 警告、dev/test 阻断，两类待办独立复核',async()=>{
+    await loadFile('mix.jsonl',jsonl(...['train','dev','test'].map((split,i)=>row(i+1,{split,gold:[null,1]}))));
+    ensure(taskText().includes('警告')&&taskText().includes('阻断'),'分级错误');click('issue:0');
+    ensure(all('.proofItem').length===2,'未独立列出阻断');click('home');click('issue:1');ensure(all('.proofItem').length===1,'未独立列出警告');
+  });
+  await suite('混合非法值、空标签、字段缺失和未知的总体判定',async()=>{
+    await loadFile('mixed.jsonl',jsonl(row(1,{gold:['1',null],proof_label:'x',label_source:null})));click('results');let v=JSON.parse(await captured.text());
+    ensure(v.issues.map(x=>x.rule).sort().join()==='EG-02,EG-03,EG-05'&&v.distribution[0].u===1,'部分检查被跳过');
+  });
+  await suite('320px 长 UID、长步骤和 160 步色带仍可反馈',async()=>{
+    const n=160;await loadFile('long.jsonl',jsonl(row(1,{uid:'LONG'.repeat(80),source:'来源'.repeat(50),statement:'长题'.repeat(200),steps:Array(n).fill('aaaa'.repeat(78)),gold:Array(n-1).fill(1).concat(null)})));
+    await openReview();$('.proofItem').click();fit('长步骤');reachable('feedback');
+    let bar=$('.stepBand'),current=$('.stepMark.active');
+    ensure(current.getBoundingClientRect().left>=bar.getBoundingClientRect().left&&current.getBoundingClientRect().right<=bar.getBoundingClientRect().right+1,'当前步骤不可见');
+    click('feedback');fit('长反馈');reachable('save');
+  },320);
+  await suite('手动版本冲突保留原报告，可修正后重试',async()=>{
+    await choose('version.jsonl',jsonl(row(1,{data_version:'A-V1'})));$('#version').value='V2';click('run');await waitFor(()=>$('#error')?.innerText.includes('手填版本'),'版本冲突未拦截');ensure(count()==='0','篮异常');
+    $('#version').value='A-V1';click('run');await waitFor(()=>!modal()&&text().includes('A-V1'),'重新提交失败');
+  });
+  await suite('合成文件 3000 行，仅检验基础处理',async()=>{
+    const many=Array.from({length:3000},(_,j)=>JSON.stringify(row(j+1,{proof_label:'correct_complete',steps:Array(20).fill('测试步骤'),gold:Array(20).fill(1)}))).join('\n');
+    await loadFile('synthetic-scale.jsonl',many);click('results');let v=JSON.parse(await captured.text());ensure(v.nonempty_lines===3000&&v.issues.length===0,'批量处理不完整')
+  });
+  await suite('下载的合成样例更名再导入，结果和反馈仍带模拟标记',async()=>{
+    click('import');
+    click('example');
+    await waitFor(()=>captured&&downloads===1,'未捕获可下载样例');
+    const raw=await captured.text();
+    const rows=raw.trim().split(/\r?\n/).map(line=>JSON.parse(line));
+    ensure(rows.length===3 && rows.every(r=>r.synthetic===true),'合成标记或数量不符');
+    dismiss();
+    await loadFile('renamed.jsonl',raw);
+    click('results');
+    const first=JSON.parse(await captured.text());
+    ensure((first.demo===true||first.synthetic===true)&&first.issues.length===2,'重导后检查结果丢失模拟标记或问题');
+    await openReview();click('feedback');click('save');click('basket');click('export');
+    const follow=JSON.parse(await captured.text());
+    ensure((follow.demo===true||follow.synthetic===true)&&follow.report_id===first.report_id,'反馈丢失模拟标记或报告关联');
+    click('saved');
+  });
+  await suite('发起下载仍有换批提醒，确认保存后方可直接导入',async()=>{
+    await openReview();click('feedback');click('save');click('basket');click('export');
+    ensure(captured&&downloads===1&&cmd('saved'),'缺少下载请求或保存确认入口');
+    dismiss();click('import');
+    ensure(cmd('proceed')&&count()==='1','未确认保存时没有保护原报告');
+    dismiss();click('basket');
+    if(!cmd('saved'))click('export');
+    click('saved');ensure(!modal(),'确认保存后反馈弹窗未关闭');
+    click('import');ensure($('#file')&&!cmd('proceed'),'保存后切换仍被拦住');
+  });
+  await suite('复检同一组合成证明，异常清零仍不自动放行',async()=>{
+    click('results');
+    const before=JSON.parse(await captured.text());
+    ensure(before.nonempty_lines===16&&before.data_version==='DEMO-01','初始版本不符');
+    ensure(before.checks.filter(x=>x.status==='bad').length===2&&before.checks.filter(x=>x.status==='warn').length===1,'初始阻断或警告规则数不符');
+    click('import');click('fixed');
+    await waitFor(()=>!modal()&&text().includes('DEMO-02'),'未打开内置复检样例');
+    ensure(!text().includes('可以入库')&&text().includes('暂缓入库'),'遗漏未执行检查');
+    click('results');
+    const after=JSON.parse(await captured.text());
+    ensure(after.report_id!==before.report_id&&after.nonempty_lines===16&&after.issues.length===0,'复检内容或报告标识错误');
+    ensure(after.checks.filter(x=>x.status==='pass').length===5&&after.checks.filter(x=>x.status==='info').length===3,'复检覆盖状态错误');
+    ensure(after.demo===true||after.synthetic===true,'复检丢失合成标记');
+  });
+  report(runtimeErrors===0,'未处理的页面异常 '+runtimeErrors);
+}
+async function runFromHTTP(){
+  if (location.protocol === 'file:') {
+    report(false,'本地文件不能访问同源框架。请在仓库根目录执行 python3 -m http.server 8000 --bind 127.0.0.1，然后访问 http://127.0.0.1:8000/tests/browser.html');
+    return;
+  }
+  await run();
+}
+runFromHTTP().catch(()=>report(false,'测试页意外退出')).finally(()=>{
+  const result=failures+' errors / '+lines.length+'\n'+lines.join('\n');
+  log.textContent=result;
+  host.replaceChildren();
+  document.title = (failures ? 'FAIL' : 'PASS') + ' · EvalGuard 浏览器回归';
+});
+</script>
+</html>

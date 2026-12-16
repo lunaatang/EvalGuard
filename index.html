@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data: file:; base-uri 'none'; form-action 'none'">
+<title>EvalGuard · 数学证明评测数据质检｜产品案例</title>
+<style>
+:root{--ink:#102f2e;--text:#42615b;--line:#d4e1dc;--green:#046c5b;--bg:#f5f7f3;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a:focus-visible,button:focus-visible{outline:3px solid #d38925;outline-offset:4px}
+h1,h2,h3,p,figure,dl,dd{margin:0}p{color:var(--text)}b,strong{font-weight:650}h1,h2,h3{font-weight:680}
+.wrap{width:min(1140px,88vw);margin:auto}.row,nav,.brand,.go,.caption{display:flex;align-items:center}.split,.caption{justify-content:space-between}.row{gap:16px}
+header{border-bottom:1px solid var(--line)}header>.wrap{height:76px}
+.brand{letter-spacing:-.8px;font:bold 23px/1.1 Arial,sans-serif}.brand svg{margin-right:8px;width:28px}.brand span{color:var(--green)}
+nav{gap:32px;font-size:14px;font-weight:550}nav a:hover,.textlink:hover{color:var(--green);text-decoration:underline;text-underline-offset:5px}
+.go{display:inline-flex;gap:14px;padding:13px 21px;border-radius:8px;background:var(--green);color:#fff;font-size:15px;font-weight:600;line-height:1.5;transition:background .15s}
+.go:hover{background:#084d42}.go svg,.textlink svg{width:17px;height:17px;vertical-align:middle}.go.small{padding:10px 16px;font-size:14px}.textlink{font-size:14px;color:var(--green);font-weight:650;display:inline-flex;align-items:center;gap:8px}
+.intro{display:grid;grid-template-columns:1fr 1.1fr;gap:5.5%;align-items:center;padding-block:68px 72px}
+.kicker{font:600 12px/1.6 var(--mono);letter-spacing:1.2px;color:var(--green);display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.kicker:before{content:"";height:2px;width:26px;background:currentColor}
+h1{font-size:clamp(36px,3.85vw,55px);line-height:1.25;letter-spacing:-.04em;margin-bottom:22px}
+h1 span{color:var(--green)}.lead{font-size:17px;max-width:28em;line-height:1.9}.actions{margin-top:28px;gap:24px;flex-wrap:wrap}
+.about{font-size:13px;line-height:1.8;border-top:1px solid var(--line);padding-top:17px;margin-top:32px;max-width:35em}.about b{color:var(--ink);margin-right:9px}
+.matrix{border:1px solid #ceded7;background:#fff;border-radius:17px;padding:24px 26px 22px;box-shadow:0 16px 40px #123e3510,0 2px 4px #123e3505;min-width:0}
+.matrix h2{font-size:18px;letter-spacing:0}.eyelabel{font:12px/1.5 var(--mono);letter-spacing:.4px;color:#47635e}
+.switch{display:flex;background:#edf3f0;padding:3px;border-radius:8px;gap:2px}
+.switch button{border-radius:6px;padding:6px 14px;color:var(--text);font-weight:550;font-size:13px;line-height:1.55}
+.switch [aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 5px #254c4026}
+.gridrow{display:grid;grid-template-columns:74px repeat(9,minmax(0,1fr));align-items:center;gap:6px;text-align:center;width:100%;font:12px/1.2 var(--mono)}
+.gridrow span:first-child{text-align:left}.gridrow:not(.cols){margin-block:6px}.gridrow:not(.cols):hover .id{text-decoration:underline}.gridrow:hover .square{filter:brightness(.93)}
+.cols{color:#546d68;margin:18px 0 9px}.cols span:nth-child(8){color:#975601;font-weight:bold}.id{color:#415e57}
+.square,.legend i{display:grid;place-items:center;border-radius:4px;height:28px;font-weight:600}.yes{background:#d4eee3;color:#11614f}.err{background:#bd5547;color:white}.miss{color:#95570e;border:1px solid #ebc580;background:repeating-linear-gradient(-50deg,#fff7e4 0 4px,#ffedd0 4px 6px)}
+.gridrow .spark{background:#90d4ba;color:#064d42}.legend{gap:15px;font-size:12px;color:var(--text);padding:9px 0 16px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:5px}.legend i{height:12px;width:12px;border-radius:3px}
+#explain{padding:14px 16px;border-left:3px solid #27856c;background:#f2f7f3;border-radius:0 7px 7px 0;color:#284942;font-size:14px;min-height:76px}
+section{scroll-margin-top:16px}.chapter{border-top:1px solid #cddcd6;padding:64px 0 74px}.chapter h2{font-size:clamp(27px,2.7vw,38px);line-height:1.35;letter-spacing:-1px}.subtitle{margin:14px 0 30px;font-size:16px}
+.walk{background:#fff;border-block:1px solid var(--line)}.walk .chapter{border:0}.tour{display:grid;grid-template-columns:30% 1fr;gap:4%;align-items:start}
+.track button{border-top:1px solid var(--line);display:block;text-align:left;width:100%;padding:17px 14px 17px 2px;position:relative}.track button:last-child{border-bottom:1px solid var(--line)}
+.track button[aria-pressed=true]{background:#ecf6ef;border-color:#b6daca}.track button[aria-pressed=true]:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green)}
+.track .title{display:flex;gap:13px;font-size:17px;font-weight:650;align-items:center}
+.track em{font:12px var(--mono);color:var(--green);padding-left:13px}
+.track .desc{display:block;color:var(--text);font-size:14px;line-height:1.65;padding:7px 0 0 41px}.track button:hover{background:#f2f7f4}.tour figure{min-width:0}
+.tour img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#f7f9f9;box-shadow:0 6px 20px #162e2810}
+.caption{margin-top:16px;font-size:13px;color:var(--text);gap:10px;flex-wrap:wrap}
+.decision{display:grid;grid-template-columns:32% 1fr;gap:6%}.decision h2{font-size:clamp(26px,2.3vw,36px)}.decision p{margin-top:16px}.decisions>div{display:grid;grid-template-columns:29% 1fr;gap:20px;border-top:1px solid var(--line);padding:20px 0}
+.decisions>div:first-child{border-top:0;padding-top:0}.decisions>div:last-child{padding-bottom:0}.decisions dt{font-size:17px;font-weight:650}.decisions dd{color:var(--text);font-size:15px}
+.results{background:#103d37;color:white}.results .chapter{border:0;padding-bottom:45px}.results .kicker{color:#8ed6ba}.results p{color:#c7ddd6}.checks{display:grid;grid-template-columns:1fr 1fr 1.25fr;border-block:1px solid #497067;margin:32px 0 25px;padding:27px 0;gap:5%}.checks strong{font-size:31px;letter-spacing:-.8px;line-height:1.2;display:block;margin-bottom:8px}.checks p{font-size:14px}.checks a{color:#b4efce;text-decoration:underline;text-underline-offset:4px}
+.files{display:flex;gap:20px 28px;flex-wrap:wrap;margin-top:22px}.files a{color:#b4efce;font-size:14px;border-bottom:1px solid #759e8a}
+footer{font-size:13px;color:var(--text);padding-block:24px;flex-wrap:wrap}
+@media(max-width:1050px){.wrap{width:92vw}.intro{gap:3%;grid-template-columns:1fr 1.14fr}.matrix{padding:20px}.intro h1{font-size:clamp(32px,4vw,45px)}.gridrow{gap:4px;grid-template-columns:64px repeat(9,minmax(0,1fr))}.track .desc{font-size:13px}.track button{padding:12px 12px 12px 2px}.tour{grid-template-columns:33% 1fr;gap:3%}}
+@media(max-width:840px){.wrap{width:min(89vw,650px)}nav{gap:18px}nav a:not(.go){display:none}.intro,.tour,.decision{grid-template-columns:1fr;gap:32px}.intro,.chapter{padding-block:40px}.intro h1{font-size:clamp(33px,7vw,46px)}.lead,.about{max-width:none}.about{margin-top:24px}.checks{grid-template-columns:1fr 1fr;gap:22px 18px}.checks>div:last-child{grid-column:1/-1}.track{display:grid;grid-template-columns:1fr 1fr}.track .desc{display:none}.track button[aria-pressed=true]{border-top-color:#b6daca}.track button{border-bottom:1px solid var(--line);padding:13px 5px}.track .title{gap:8px;font-size:15px}.track em{padding-left:6px}.caption{font-size:14px}.tour{gap:16px}.caption .textlink{margin-top:5px}#mobile-desc{display:block;font-size:14px}.matrix{padding:20px}.decisions>div{gap:10px;grid-template-columns:1fr}.row.actions{gap:18px}.subtitle{font-size:15px;margin-bottom:20px}.check-label{font-size:16px}}
+@media(min-width:841px){#mobile-desc{display:none}}
+@media(max-width:520px){header>.wrap{height:62px}.brand{font-size:20px}.go.small{font-size:13px;padding:8px 13px}.matrix{padding:16px 13px;border-radius:12px}.matrix h2{font-size:15px}.eyelabel{font-size:10px}.switch button{padding:5px 10px;font-size:12px}.gridrow{font-size:10px;gap:3px;grid-template-columns:53px repeat(9,minmax(0,1fr))}.legend{gap:9px;font-size:11px}.square{height:24px}.kicker{font-size:11px}.lead{font-size:15px}.track .title{font-size:14px}.intro h1{letter-spacing:-1.1px;font-size:clamp(28px,8.1vw,38px)}.intro{padding-block:32px}.hero-action{padding:12px 16px}.row.actions{gap:14px}.about{font-size:12px}.checks strong{font-size:24px}.caption>span{max-width:100%}.chapter h2{font-size:26px}#explain{font-size:13px;padding:12px}}
+@media(max-width:360px){.matrix h2{font-size:14px}.matrix .row{gap:6px}.switch button{padding-inline:7px}.hero-action{font-size:14px;padding:11px 12px;gap:6px}.textlink{font-size:13px}.track .title{font-size:13px}.track em{display:none}.track button{padding-left:12px}.gridrow{font-size:9px;grid-template-columns:45px repeat(9,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap row split">
+<a class="brand" href="#top" aria-label="EvalGuard 首页"><svg viewBox="0 0 32 34" fill="none" aria-hidden="true"><path d="M16 1 30 6v11c0 7-7 13-14 16C9 30 2 24 2 17V6Z" fill="#006f62"/><path d="M16 5.3 26 9v7.5c0 4.3-4.6 9.1-10 12V5.3Z" fill="#14967b"/><path d="m8.7 16 5 5 10-11" stroke="#dbffea" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Eval<span>Guard</span></a>
+<nav aria-label="案例导航"><a href="#walk">操作演示</a><a href="#choices">产品取舍</a><a href="#validation">验证记录</a><a class="go small" href="demo/index.html">打开原型 <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main>
+<div class="wrap intro">
+<div>
+<div class="kicker">AI 产品案例　/　评测数据质检</div>
+<h1>为什么六份证明<br>都从<span>第 7 步</span>缺标？</h1>
+<p class="lead">合并数学证明数据时，我发现有些推理步骤没有标签。打分脚本会跳过它们，分数照样能算出来。EvalGuard 让负责人在入库前看到缺口，找到需要核实的记录。</p>
+<div class="row actions"><a class="go hero-action" href="demo/index.html">试查 16 份证明 <span aria-hidden="true">↗</span></a><a class="textlink" href="#walk">看复核过程 ↓</a></div>
+<p class="about"><b>我的工作</b>梳理交付流程、定义检查规则、设计原型并验收。代码由 AI 辅助实现。下方案例全部使用合成数据。</p>
+</div>
+<section class="matrix" aria-label="六份证明的标签对照">
+<div class="row split"><div><h2>连续缺标的六份证明</h2><span id="vlabel" class="eyelabel">DEMO-01　/　训练集</span></div>
+<div class="switch" role="group" aria-label="对比两次交付"><button aria-pressed="true" id="before">初检</button><button aria-pressed="false" id="after">复检</button></div></div>
+<div class="gridrow cols" aria-hidden="true"><span>步骤</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+<div id="matrixRows"></div>
+<div class="row legend"><span><i class="yes"></i>成立</span><span><i class="err"></i>错误</span><span><i class="miss"></i>缺标</span><span id="hint">点击行查看上下文 ↗</span></div>
+<p id="explain" aria-live="polite"></p>
+</section>
+</div>
+<section class="walk" id="walk"><div class="wrap chapter">
+<div class="kicker">01　/　操作演示</div>
+<h2>24 个空标签，应该怎样反馈？</h2>
+<p class="subtitle">接手这批数据，先查会影响整批评测的问题，再把需要交付人核实的记录整理到一起。</p>
+<div class="tour">
+<div class="track" role="group" aria-label="切换产品截图">
+<button aria-pressed="true"><span class="title"><em>01</em>决定能否合并</span><span class="desc">一道题同时进入训练集和测试集，另有一份证明没有记录标签来源。两项均需先处理。</span></button>
+<button aria-pressed="false"><span class="title"><em>02</em>核对第 7 步</span><span class="desc">筛选「首错之后」，8 份缺标证明剩下 3 份。看 GEO-001 时，还要对照另 3 份没有已知错误、却同样缺标的证明。</span></button>
+<button aria-pressed="false"><span class="title"><em>03</em>确认反馈范围</span><span class="desc">当前筛选有 3 份、9 步。扩大到相同缺标形态的整组，共 6 份、18 步。批量反馈只请对方核实原因。</span></button>
+<button aria-pressed="false"><span class="title"><em>04</em>用新版本复检</span><span class="desc">新样例补齐标签及来源，并统一题组划分。五项基础检查通过，还有三项未执行，仍需负责人确认。</span></button>
+</div>
+<p id="mobile-desc"></p>
+<figure><a id="full" href="assets/overview.jpg" target="_blank" rel="noopener"><img id="screen" alt="初检报告，2 项阻断、1 项警告" width="1376" height="935" src="assets/overview.jpg"></a>
+<figcaption class="caption"><span id="caption">01 / 04　初检报告　·　点击图片放大</span><a id="step" class="textlink" href="demo/index.html">打开初检报告 ↗</a></figcaption></figure>
+</div>
+</div></section>
+<section class="wrap chapter decision" id="choices">
+<div><div class="kicker">02　/　产品取舍</div><h2>哪些判断交给人？</h2><p>我在第一次走查时，也把未经证实的猜测写进了反馈。第二版把相关证据提前放到了填写原因之前。</p></div>
+<dl class="decisions">
+<div><dt>同样缺标，分级不同</dt><dd>训练数据可能刻意保留部分未标步骤，需要警告并核实。开发集和测试集缺标会改变指标的计算范围，因此阻断。在这批合成数据中，24 个空标签都属于训练集。</dd></div>
+<div><dt>把猜测改成核对请求</dt><dd>连续缺标可能来自漏标、主动跳过或导出中断。界面同时展示支持与反对「遇错停标」的样本。批量反馈默认待确认，单份备注不扩散到整组。</dd></div>
+<div><dt>保留未做的检查</dt><dd>单个文件无法告诉我历史训练用了哪些题。工具提示跨集合冲突，负责人先查题组编号和训练记录。重新划分无法撤销已发生的训练。</dd></div>
+</dl>
+</section>
+<section class="results" id="validation"><div class="wrap chapter">
+<div class="kicker">03　/　验证记录</div><h2>原型已试跑，真实收益待验证</h2>
+<div class="checks"><div><strong>52 / 52</strong><p>规则与样例测试通过<br>覆盖字段、划分和标签边界。</p></div><div><strong>27 / 27</strong><p><a href="assets/regression.jpg">查看浏览器检查记录 ↗</a><br>含五种视口宽度与反馈导出。</p></div><div><strong>下一批交付</strong><p>与人工流程并行，记录误拦、漏检、核对工时与追问轮数。当前没有团队采用或节时数据。</p></div></div>
+<p>两次交付均为预制样例。你可以下载文件并逐一导入，核对哪些问题消失了。工具在浏览器本地运行，无需账号和模型密钥。</p>
+<div class="files"><a href="examples/inspection.jsonl" download>初检样例 ↓</a><a href="examples/rechecked.jsonl" download>复检样例 ↓</a><a href="demo/index.html?example=fixed">打开复检报告 ↗</a><a href="assets/phone-proof.jpg">手机端截图 ↗</a></div>
+</div></section>
+</main>
+<footer class="wrap row split"><span>EvalGuard　/　v0.2.1　·　个人产品原型</span><a class="textlink" href="#top">回到顶部 ↑</a></footer>
+<noscript>请启用 JavaScript 查看交互对照和切换截图。</noscript>
+<script>
+const batches=[[{"uid":"GEO-001","gold":[1,1,1,1,1,-1,null,null,null]},{"uid":"GEO-002","gold":[1,1,1,1,1,1,null,null,null]},{"uid":"GEO-003","gold":[1,1,1,1,1,-1,null,null,null]},{"uid":"GEO-004","gold":[1,1,1,1,1,1,null,null,null]},{"uid":"GEO-005","gold":[1,1,1,1,1,-1,null,null,null]},{"uid":"GEO-006","gold":[1,1,1,1,1,1,null,null,null]}],[{"uid":"GEO-001","gold":[1,1,1,1,1,-1,1,1,1]},{"uid":"GEO-002","gold":[1,1,1,1,1,1,1,1,1]},{"uid":"GEO-003","gold":[1,1,1,1,1,-1,1,1,1]},{"uid":"GEO-004","gold":[1,1,1,1,1,1,1,1,1]},{"uid":"GEO-005","gold":[1,1,1,1,1,-1,1,1,1]},{"uid":"GEO-006","gold":[1,1,1,1,1,1,1,1,1]}]];
+const byId=id=>document.getElementById(id);
+function draw(fixed) {
+  const records=batches[Number(fixed)];
+  byId('before').setAttribute('aria-pressed',String(!fixed));
+  byId('after').setAttribute('aria-pressed',String(fixed));
+  byId('vlabel').textContent=(fixed?'DEMO-02':'DEMO-01')+'　/　训练集';
+  byId('hint').textContent=fixed?'浅绿色为原有标签':'点击行查看上下文 ↗';
+  byId('matrixRows').replaceChildren(...records.map(({uid,gold},i)=>{
+    const row=document.createElement(fixed?'div':'a');
+    row.className='gridrow';
+    if(!fixed)row.href='demo/index.html#page=review&uid=r'+(i+1)+'&step=7';
+    const title=document.createElement('span');
+    title.textContent=uid; title.className='id';
+    row.append(title);
+    const names=gold.map((n,j)=>{
+      const cell=document.createElement('span');
+      cell.className='square '+(n===null?'miss':n===-1?'err':fixed&&j>5?'spark':'yes');
+      cell.textContent=n===null?'?':n===-1?'×':'✓';
+      cell.setAttribute('aria-hidden','true');row.append(cell);
+      return '第'+(j+1)+'步'+(n===null?'缺标':n===-1?'错误':'成立');
+    });
+    row.setAttribute('aria-label',uid+'，'+names.join('，'));return row;
+  }));
+  byId('explain').textContent=fixed?
+    '复检样例中，六份证明补齐了 18 个标签。三处原有的错误仍然保留，评测集需要有正确标注的错解。':
+    '第 6 步只有三份标为错误，另三份前六步都成立。仅凭这个规律，不能认定标注者遇错就停。';
+}
+byId('before').onclick=()=>draw(false);byId('after').onclick=()=>draw(true);draw(false);
+const links=['demo/index.html','demo/index.html#page=review&mode=after&uid=r1&step=7','demo/index.html#page=review&mode=after&uid=r1&step=7','demo/index.html?example=fixed'];
+const shots=['overview','proof','feedback','rechecked'];
+const titles=['初检报告','首错之后的步骤','批量反馈预览','复检报告'];
+const actions=['打开初检报告','查看第 7 步','进入复核，点击「加入反馈篮」','打开复检报告'];
+const tour=[...document.querySelectorAll('.track button')];
+function showStep(i){
+  tour.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+  const src='assets/'+shots[i]+'.jpg';
+  byId('screen').src=src;byId('screen').alt=titles[i];byId('full').href=src;
+  byId('caption').textContent='0'+(i+1)+' / 04　'+titles[i]+'　·　点击图片放大';
+  byId('step').href=links[i];byId('step').textContent=actions[i]+' ↗';
+  byId('mobile-desc').textContent=tour[i].querySelector('.desc').textContent;
+}
+tour.forEach((b,i)=>b.onclick=()=>showStep(i));showStep(0);
+</script>
+</body>
+</html>

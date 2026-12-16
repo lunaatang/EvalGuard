@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+<title>EvalGuard · 数学证明质检 · v0.2.1</title>
+<style>:root{--ink:#182e33;--dark:#103f3c;--teal:#006f62;--pale:#e5f4ee;--bg:#f4f6f7;--muted:#60747a;--line:#dce5e5;--light:#f6f8f8;--bad:#ae3830;--amber:#985407;--mono:"SFMono-Regular",Consolas,monospace;--shadow:0 2px 4px #182e3304}
+
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums}
+body:has(dialog[open]){overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;padding:0;line-height:1.35}
+a{color:var(--teal);text-decoration:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #00a88c;outline-offset:3px}
+svg{vertical-align:middle;flex:none}
+button svg{pointer-events:none}
+button:hover:not(:disabled){color:var(--teal)}
+h1,h2,h3,b,strong{font-weight:600}
+h1{font-size:25px;line-height:1.35;letter-spacing:-.5px}
+h2{font-size:17px;letter-spacing:-.2px}
+h3{font-size:15px}
+small,.sm{font-size:12px}
+.muted{color:var(--muted)}
+.mono{font:500 12px/1.6 var(--mono);letter-spacing:.1px}
+.row,.btn,.tag,.chip,.tool,.tab,.mid,.txtbtn{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.stack{display:grid;gap:12px;align-content:start;min-width:0}
+.grow{flex:1;min-width:0}
+.mid{justify-content:center}
+.txtbtn{color:var(--teal);font-size:13px;font-weight:550;gap:4px}
+.txtbtn:hover{text-decoration:underline}
+.btn,.tool,.chip{display:inline-flex;justify-content:center;white-space:nowrap}
+.btn,.tool{border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:500;font-size:13px;min-height:36px;padding:0 14px;transition:background .15s}
+.btn:hover:not(:disabled),.tool:hover:not(:disabled){background:#f1f7f5;border-color:#b0cfc5}
+.primary,.primary:hover:not(:disabled){background:var(--teal);color:white;border-color:var(--teal)}
+.primary:hover:not(:disabled){background:#045548}
+.tool{padding:0;width:34px;min-height:34px}
+.ghost{border:0;background:transparent}
+.tag{width:fit-content;display:inline-flex;white-space:nowrap;gap:5px;border-radius:5px;font-size:12px;font-weight:550;padding:3px 8px;line-height:1.5}
+.bad{background:#fdeeea;color:var(--bad)}
+.warn{background:#fff2da;color:var(--amber)}
+.pass{background:var(--pale);color:var(--teal)}
+.info{background:#edf1f5;color:#465e6e}
+.teal{color:var(--teal)}
+.faint{color:#869799}
+
+header{background:white;border-bottom:1px solid var(--line)}
+.container{width:min(1200px,92%);margin:0 auto}
+.bar{min-height:67px;gap:34px}
+.brand{gap:9px;font-weight:720;letter-spacing:-.75px;font-size:21px}
+.brand i{font-style:normal;color:#0b7a68}
+.nav{display:flex;gap:24px;align-self:stretch}
+.tab{position:relative;font-size:14px;font-weight:500;color:var(--muted);height:100%;padding:1px 3px}
+.tab.on{color:var(--teal);font-weight:600}
+.tab.on:after{content:'';position:absolute;height:3px;bottom:0;left:0;right:0;background:var(--teal);border-radius:2px}
+.barTools{margin-left:auto;gap:16px}
+.counter{display:inline-block;font-size:12px;padding:1px 6px;border-radius:5px;background:#ffffff2e}
+.pick{position:relative;display:inline-flex;align-items:center;font-size:13px;gap:6px;color:var(--muted)}
+.pick select{appearance:none;background:transparent;padding:6px 20px 6px 0;border:none;width:auto}
+.pick svg:last-child{pointer-events:none;position:absolute;right:0}
+.sep{height:16px;border-left:1px solid var(--line)}
+main{padding:26px 0 20px}
+.meta{color:var(--muted);font-size:13px;gap:10px}
+.meta .mono{font-weight:500}
+.heading{margin:0 0 20px}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);min-width:0}
+.pad{padding:21px 23px}
+.hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:linear-gradient(108deg,#103c3b,#105149);border-radius:14px;padding:28px 32px;display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:32px;margin-bottom:20px}
+.art{position:absolute;left:17%;top:-17%;height:140%;width:51%;opacity:.32;z-index:-1;pointer-events:none}
+.hero h1{font-weight:570;font-size:29px;letter-spacing:.1px}
+.hero .meta{color:#d2e3df;margin-top:8px;line-height:1.8}
+.heroicon{display:grid;place-items:center;border-radius:50%;height:39px;width:39px;color:#ffe1a0;background:#ffcd7719;border:1px solid #e9c67960}
+.heroicon.good{color:#a0efd0;border-color:#a0efd055;background:#a0efd011}
+.hero-left .row{gap:13px}
+.stats{padding-left:32px;border-left:1px solid #ffffff38;max-width:490px}
+.stats .between{color:#f0ffff;font-size:14px}
+.stats b{font-size:21px;font-weight:550}
+.stats .txtbtn{color:#dcf6ef}
+.strip{display:flex;gap:4px;margin:11px 0}
+.strip span{height:9px;flex:1;border-radius:2px}
+.strip .pass,.legend .pass{background:#76dbbd}
+.strip .bad,.legend .bad{background:#fd988d}
+.strip .warn,.legend .warn{background:#ffcb6e}
+.strip .info,.legend .info{background:#ffffff52}
+.legend{font-size:12px;color:#d7e9e5;display:flex;gap:9px 18px;flex-wrap:wrap}
+.legend i,.key{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.grid{display:grid;grid-template-columns:1.9fr 1fr;gap:20px;align-items:start}
+.grid>div{min-width:0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:19px 22px}
+.head .num{font:13px var(--mono);color:var(--muted);margin-left:8px}
+.chips{display:flex;gap:5px;padding:3px;border-radius:8px;background:#f0f3f4;width:max-content;max-width:100%}
+.chip{border:1px solid transparent;border-radius:6px;font-size:13px;padding:5px 12px;color:#546970;gap:6px}
+.chip.active{background:white;box-shadow:0 1px 3px #22383716;color:var(--teal);font-weight:600;border-color:#dce5e4}
+.tasks{border-top:1px solid var(--line)}
+.task{display:grid;grid-template-columns:48px minmax(0,1fr) auto 16px;align-items:center;width:100%;gap:12px;padding:18px 22px;text-align:left;transition:background .12s;min-height:81px}
+.task+.task{border-top:1px solid #e8eded}
+.task:hover:not(:disabled){background:#f7fbfa}
+.task strong{font-size:15px}
+.task .sub{font-size:12.5px;color:var(--muted);display:block;line-height:1.5;margin-top:5px}
+.task .val{font-weight:550;font-size:13px}
+.task .tag{justify-content:center}
+.task.special{background:#f1f9f6;box-shadow:inset 3px 0 var(--teal)}
+.task.special:hover{background:#e7f5ef}
+.task.special .val{color:var(--teal)}
+.aside{display:grid;gap:17px}
+.aside p{font-size:13px;color:var(--muted)}
+.metric{padding:13px 0;border-bottom:1px solid #edf0f0}
+.metric:last-child{border-bottom:0}
+.metric:last-child{padding-bottom:0}
+.metric b{font-size:14px}
+.track{height:9px;display:flex;overflow:hidden;gap:2px;border-radius:3px;flex:1;min-width:90px;background:#edf1f1}
+.track .a,.key.a{background:#168876}
+.track .b,.key.b{background:#e6a445}
+.source-line{display:grid;grid-template-columns:62px 1fr 56px;gap:12px;align-items:center;font-size:13px}
+.source-line>span:last-child{text-align:right}
+.rule{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.help{border-radius:8px;background:#f1f6f5;font-size:13px;line-height:1.75;padding:13px 15px;color:#436259}
+.help.alert{background:#fff7e8;color:#714d19}
+.track-labels{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.summary p{font-size:13px}
+footer{font-size:12px;color:var(--muted);margin-top:22px;padding:4px 0 12px}
+.spacer{height:5px}
+.zero{text-align:center;padding:45px 18px;display:grid;justify-items:center;align-content:center;gap:10px;min-height:200px;color:var(--muted)}
+.zero h3{color:var(--ink)}
+.zero svg{color:var(--teal)}
+.zero p{font-size:13px;overflow-wrap:anywhere}
+.zero .round{background:#edf6f3;border-radius:16px;padding:12px}
+
+
+.crumbs{font-size:13px;gap:6px;margin-bottom:14px;color:var(--muted);flex-wrap:wrap}
+.crumbs button{color:var(--teal)}
+.review{padding-top:17px}
+.review .heading{margin-bottom:15px}
+.work{display:grid;grid-template-columns:315px minmax(0,1fr);overflow:hidden;height:calc(100dvh - 200px);min-height:585px}
+.rail{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.railTop{padding:15px 16px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.search{padding:7px 10px;gap:7px;border:1px solid #d3dddd;border-radius:7px;color:var(--muted);background:#fff}
+.search input{min-width:0;width:100%;border:0;padding:0;outline:none;line-height:20px;color:var(--ink);font-size:13px}
+.search:focus-within{outline:2px solid var(--teal)}
+.rail .chip{padding:5px 9px;font-size:12.5px}
+.filters{display:flex;flex-wrap:wrap;gap:5px}
+.filters .chip{border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.filters .active{background:var(--pale);border-color:#afd8cb;box-shadow:none}
+.scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c7d5d5 transparent}
+.proofItem{display:block;text-align:left;width:100%;padding:14px 17px;border-bottom:1px solid #e9efef;line-height:1.5}
+.proofItem.current{background:#e8f5f0;box-shadow:inset 3px 0 var(--teal)}
+.proofItem:hover{background:#f2f8f6}
+.proofItem .mono{font-size:14px;font-weight:600}
+.proofItem small{display:block;margin-top:6px}
+.proofItem .badge{font-size:12px;color:var(--amber)}
+.detail{min-width:0;min-height:0;display:flex;flex-direction:column;background:white}
+.detailBar,.dock{padding:12px 20px;flex:none;gap:8px;border-bottom:1px solid var(--line)}
+.detailBar h2{font:600 16px var(--mono)}
+.detailBody{padding:18px 22px;flex:1}
+.q{font-size:14px;line-height:1.75;padding:12px 15px;border-radius:8px;background:var(--light);overflow-wrap:anywhere}
+.q small{display:block;margin-bottom:4px;color:var(--muted)}
+.stepBand{display:flex;gap:3px;align-items:center;padding:5px 0;overflow-x:auto}
+.stepMark{min-width:10px;height:22px;border-radius:3px;flex:1;border:1px solid transparent}
+.stepMark.v1,.key.v1{background:#269780}
+.stepMark.v0,.key.v0{background:#8a95c9}
+.stepMark.v-1,.key.v-1{background:#e26659}
+.stepMark.vnull,.key.vnull{border:1px solid #e7bd76;background:repeating-linear-gradient(135deg,#fff2d9,#fff2d9 3px,#f7dfb3 3px,#f7dfb3 5px)}
+.stepMark.active,.stepMark:hover{outline:2px solid #153d39;outline-offset:1px}
+.stepMark:first-child{margin-left:4px}
+.stepMark:last-child{margin-right:4px}
+.key.vnull{height:10px;width:10px}
+.steps{display:grid;gap:5px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:start;gap:11px;text-align:left;padding:11px 12px;border-radius:8px;line-height:1.65;width:100%;border:1px solid transparent}
+.step:hover{background:#f5f8f8}
+.step span{overflow-wrap:anywhere}
+.step.current{border-color:#ebc27b;background:#fffaef}
+.step.current:not(.missing){border-color:#86cbb8;background:#f3faf7}
+.step .num{color:var(--muted);font:13px/1.8 var(--mono)}
+.step.current .num{color:#8d5105;font-weight:600}
+.dock{border-top:1px solid var(--line);border-bottom:none;box-shadow:0 -3px 9px #152e3304}
+.dock p{font-size:12px;color:var(--muted)}
+.dock .btn{min-height:40px}
+.wide .work{position:fixed;inset:0;z-index:5;height:100dvh;border-radius:0;min-height:0;display:flex}
+.wide .rail{display:none}
+.wide .detail{width:100%;max-width:1040px;margin:auto;height:100%}
+.wide{overflow:hidden}
+.wide .detailBody{padding:24px}
+.onlyNarrow{display:none}
+.statusline{color:var(--muted);font-size:12px;flex-wrap:wrap;gap:8px 14px}
+.note{font-size:13px;line-height:1.7}
+.listActions{display:flex;gap:8px;align-items:center}
+.soft{font-size:13px;background:#e5f3ee;color:var(--teal);border:1px solid #c8e3da}
+.work .txtbtn{font-size:12.5px}
+
+dialog{color:var(--ink);width:min(94vw,565px);border:0;box-shadow:0 20px 100px #0529283a;max-height:90dvh;max-width:100%;border-radius:15px;padding:0;overflow:hidden}
+dialog::backdrop{background:#0b222b63;backdrop-filter:blur(2px)}
+.dialog-wrap{max-height:90dvh;display:flex;flex-direction:column}
+.dialog-wrap>.head{border-bottom:1px solid var(--line);padding:15px 21px}
+.dialog-wrap .dock{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dialog-body{display:flex;flex-direction:column;gap:17px;overflow:auto;padding:21px 22px}
+.dialog-body>*{flex-shrink:0}
+.label{font-weight:550;font-size:13px;margin-bottom:7px;display:block}
+textarea{width:100%;padding:10px;border:1px solid #ccd9d8;border-radius:7px;resize:vertical;display:block;background:white;font-size:14px}
+input[type=checkbox],input[type=radio]{accent-color:var(--teal)}
+.radioSet{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.radioSet label{border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;gap:6px;cursor:pointer;padding:9px 8px;font-size:13px}
+.radioSet label:has(:checked){border-color:#67af9e;color:#045548;background:#eff9f5}
+.basketRow{border-top:1px solid var(--line);padding:12px 0}
+.basketRow p{overflow-wrap:anywhere}
+.listchecks>.row{border-bottom:1px solid #e9efef;padding:9px 0}
+.listchecks>.row:last-child{border:0}
+.listchecks .row .tag{flex-shrink:0}
+.facts{font-size:13px;display:grid;gap:12px}
+.facts b{font-weight:550}
+#toast{position:fixed;bottom:22px;z-index:10;left:50%;transform:translateX(-50%);background:#123c37;border:1px solid #ffffff42;font-size:13px;color:white;max-width:94vw;width:max-content;border-radius:10px;box-shadow:0 8px 25px #12343222;padding:11px 18px;pointer-events:none;opacity:0;transition:opacity .15s}
+#toast.show{opacity:1}
+.sourceTable{overflow-x:auto}
+.sourceTable table{width:100%;text-align:left;border-collapse:collapse;min-width:490px;font-size:14px}
+.sourceTable th,.sourceTable td{padding:14px 9px;border-bottom:1px solid var(--line)}
+.sourceTable th{color:var(--muted);font-weight:500;font-size:13px;background:#f5f7f7}
+.sourceTable .track{width:110px}
+.sourceTable caption{text-align:left;font-size:15px;font-weight:600;margin:0 0 14px}
+.floatTop{align-self:start}
+.emptyState{flex:1;min-height:0;overflow:auto}
+.linkish{color:var(--teal);font-weight:550;border-bottom:1px dashed #4b8f82;display:inline}
+.tiny{font-size:11px}
+.menuLabel{display:inline}
+.hair{height:1px;background:var(--line);margin:3px 0}
+.actionLink{background:#e5f3ef;color:var(--teal);padding:6px 9px;border-radius:7px;font-size:12px}
+
+@media(max-width:1050px){.bar{gap:23px}
+.nav{gap:17px}
+.container{width:94%}
+.grid{grid-template-columns:1.7fr 1fr;gap:14px}
+.hero{gap:18px;padding:23px}
+.stats{padding-left:22px}
+.task{padding:16px;gap:10px}
+.head,.pad{padding:17px}
+.work{grid-template-columns:282px minmax(0,1fr)}
+.railTop{padding:14px 12px}
+.rail .chip{font-size:12px;padding:5px 6px}
+.detailBar,.dock{padding:11px 14px}
+.detailBody{padding:15px}
+.hero h1{font-size:25px}
+.legend{gap:6px 10px}
+.hero-left .row{gap:9px}
+.chip{padding:5px 9px}
+}
+
+@media(max-width:850px){.bar{gap:16px}
+.nav{gap:12px}
+.barTools{gap:8px}
+.grid{grid-template-columns:1fr}
+.aside{grid-template-columns:1fr 1fr}
+.hero{grid-template-columns:1.1fr 1fr}
+.heroicon{display:none}
+.hero h1{font-size:23px}
+.tab{font-size:13px}
+.brand{font-size:19px;gap:6px}
+.barTools .btn{padding:0 10px}
+.stats{padding-left:18px}
+.heading{margin-bottom:14px}
+.detailBar .tool{min-height:30px;width:30px}
+.detailBar .tag{display:none}
+.task{padding:16px 20px}
+.menuLabel{display:none}
+}
+
+@media(max-width:740px){.container{width:calc(100% - 30px)}
+.bar{min-height:unset;flex-wrap:wrap;padding-top:11px;gap:9px 6px}
+.nav{order:3;width:100%;justify-content:space-around;height:40px}
+.tab{font-size:14px}
+.barTools .btn{gap:5px;min-height:34px}
+.barTools .pick svg:first-child{display:none}
+.barTools .pick{font-size:12px}
+.barTools .pick select{padding-right:15px}
+.brand svg{width:26px}
+.counter{font-size:11px}
+.hero{grid-template-columns:1fr;padding:20px;gap:16px;border-radius:12px}
+.art{width:87%;left:27%;top:-32%}
+.heroicon{display:grid;width:33px;height:33px}
+.hero h1{font-size:23px}
+.stats{border-left:0;padding:12px 0 0;border-top:1px solid #ffffff40}
+.stats b{font-size:17px}
+.stats .between{font-size:13px}
+.legend{justify-content:space-between}
+.hero .meta{font-size:13px;margin-top:8px}
+.aside{grid-template-columns:1fr}
+.heading{align-items:flex-start;gap:8px}
+.heading h1{font-size:21px}
+.heading .meta{font-size:12px;gap:5px;flex-wrap:wrap}
+.heading .btn{min-height:32px;padding:0 8px;font-size:12px}
+.head{padding:14px;flex-wrap:wrap}
+.head h2{font-size:16px}
+.head .num{margin-left:4px}
+.head .chip{padding:4px 8px;font-size:12px}
+.task{grid-template-columns:44px 1fr 14px;gap:4px 10px;padding:15px 13px}
+.task strong{font-size:14px}
+.task .sub{font-size:12px}
+.task .val{font-size:12px;grid-column:2;grid-row:2}
+.task .tag{padding:3px 5px;align-self:start}
+.task svg{grid-column:3;grid-row:1/3}
+.hero{margin-bottom:15px}
+.hero-left .row{gap:8px}
+main{padding-top:19px}
+.heading .row{flex-wrap:wrap}
+footer{flex-wrap:wrap}
+.work{height:auto;min-height:0;display:block;overflow:visible}
+.rail{border:none}
+.railTop{padding:15px}
+.proofItem{padding:15px}
+.rail .chip{padding:6px 10px}
+.detail{display:none}
+body.inspect{overflow:hidden}
+.inspect .detail{display:flex;position:fixed;height:100dvh;inset:0;z-index:4;max-width:none}
+.inspect .wideBtn{display:none}
+.onlyNarrow{display:inline-flex}
+.hideNarrow{display:none}
+.review .heading{flex-wrap:wrap}
+.detailBar h2{font-size:14px}
+.detailBar,.dock{padding:10px 13px}
+.dock{padding-bottom:calc(11px + env(safe-area-inset-bottom))}
+.detailBody{padding:13px}
+.stepMark{min-width:5px}
+.stepBand{gap:2px}
+.step{font-size:14px;padding:11px 8px;gap:7px;grid-template-columns:30px 1fr auto}
+.step .tag{font-size:11px;padding:2px 5px}
+.statusline{gap:6px 9px}
+.dialog-body{padding:15px 16px}
+.dialog-wrap .head{padding:12px 16px}
+.dialog-wrap .btn{padding:0 10px}
+.detail .dock .btn{padding:0 12px}
+.crumbs{font-size:12px}
+.btn,.tool,.txtbtn,.chip{touch-action:manipulation}
+.scroll{overscroll-behavior:auto}
+.review .work .rail .scroll{overflow:visible}
+.sourceTable table{min-width:450px}
+.help{padding:12px}
+.search input,textarea{font-size:16px}
+.q{font-size:14px}
+.rail .txtbtn{font-size:13px}
+.emptyState .onlyNarrow{display:none}
+.btn svg{flex-shrink:0}
+}
+
+@media(max-width:390px){.brand{font-size:17px}
+.barTools .btn{padding:0 7px;font-size:12px}
+.barTools .btn svg{display:none}
+.barTools{gap:6px}
+.hero{padding:16px}
+.hero h1{font-size:21px}
+.container{width:calc(100% - 24px)}
+.rail .chip{padding:6px 7px}
+.dialog-wrap .dock{justify-content:center}
+.detail .dock p{font-size:11px}
+.detail .dock .btn{font-size:12px;padding:0 9px}
+.stepMark{min-width:4px}
+.dock h3{font-size:13px}
+.detailBar{gap:3px}
+.detailBar .row{gap:4px}
+.heading .meta .sep{display:none}
+.heading .meta{max-width:205px}
+}
+
+@media(prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}
+}
+
+
+@media(min-width:741px){
+ #root:has(.review .work){height:max(100dvh,510px);display:flex;flex-direction:column}
+
+ .review.container:has(.work){display:flex;flex:1;min-height:0;flex-direction:column;padding:20px 0 15px}
+
+ .review:has(.work) .crumbs{display:none}
+
+ .review .work{height:auto;flex:1;min-height:0}
+
+ .wide .review .work{height:100dvh}
+
+ .work .detailBody{gap:11px}
+
+ .work .detailBody .q small{display:inline;margin-right:10px}
+
+ .work .detailBody .q{font-size:13px}
+
+ .review h1{font-size:22px}
+
+ .work .dock{padding-block:10px}
+
+ .review .heading>div:first-child{display:flex;align-items:center;flex-wrap:wrap;column-gap:18px!important}
+
+ .review .heading .meta{padding-left:14px;border-left:1px solid #c7d6d7}
+
+ .review .heading{flex:none}
+
+ .work .detailBody .step{padding-block:9px}
+
+ .work .detailBody .steps{gap:2px}
+
+}
+
+@media(min-width:741px) and (max-width:970px){.review .heading .meta{display:none}
+.work .detailBody .step{grid-template-columns:30px minmax(0,1fr) auto;padding-inline:6px}
+.review .heading{flex-wrap:wrap}
+.work .detailBody{padding-inline:14px}
+.work .stepBand{gap:2px}
+.work .stepMark{min-width:5px}
+}
+
+@media(min-width:741px) and (max-height:780px){.work .detailBody{gap:8px;padding-block:12px}
+.work .detailBar{padding-block:9px}
+.work .detailBody .q{line-height:1.55;padding:9px 13px}
+.review.container:has(.work){padding-top:14px}
+.review .heading{margin-bottom:12px}
+.work .detailBody .step{padding-block:7px}
+.work .dock{padding-block:8px}
+}
+
+@media(max-width:740px){.work .detailBody{gap:10px}
+.review .crumbs{display:none}
+.work .q small{display:inline;margin-right:6px}
+.work .q{font-size:13px}
+.stepMark{height:25px}
+.inspect .detailBar .onlyNarrow{width:38px;min-height:38px}
+.step{padding-block:9px}
+.hero-left h1{font-size:22px}
+.work .stepBand{padding-block:7px}
+.detail .dock{padding-top:8px}
+.detail .dock .primary{min-height:42px}
+}
+
+
+.quickBasket{display:none}
+
+@media(max-width:740px){.detailBar .btn.quickBasket{display:flex;font-size:12px;gap:4px;padding:0 8px;min-height:32px;background:#e6f3ef;color:var(--teal);border-color:#c7e0d7}
+.review .heading .meta{max-width:none;font-size:12px}
+.review .heading .meta{word-break:keep-all}
+.review .heading{row-gap:8px}
+.review h1{font-size:20px}
+.review .heading .btn{padding-inline:6px}
+.review .heading .btn svg{display:none}
+.work .detailBody{min-width:0}
+.detailBar .row{gap:6px}
+}
+
+@media(max-width:358px){.detailBar .row{gap:3px}
+.detailBar{padding-inline:8px}
+.detailBar .btn.quickBasket{padding:0 5px}
+.detailBar .tool{width:28px}
+.detailBar h2{font-size:13px}
+}
+
+.wide .quickBasket{display:flex}
+
+/* The dock already shows the update. Keep the live-region announcement without obscuring the controls. */
+body.inspect #toast {width:1px;height:1px;clip-path:inset(50%);padding:0;border:0;opacity:0}
+
+body:not(.inspect) #toast{bottom:auto;top:12px}
+
+body.inspect #toast{transition:none;top:0;bottom:auto}
+
+
+body{overflow-wrap:anywhere}
+.filelabel{max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.basketBtn .counter{color:var(--teal);background:#e6f3ef}
+.barTools{gap:9px}
+.focusN b{font-size:27px}
+.focusN b:first-child{color:#ffb6aa}
+.heroicon{flex:none}
+.legend .part,.strip .part{background:#a9c3ee}
+.tag.part{background:#eff2fd;color:#315989}
+.bottom-note,.footrow{font-size:12px;color:var(--muted);display:flex;align-items:flex-start;gap:8px}
+.bottom-note{padding:0 6px}
+.bottom-note svg{margin-top:2px}
+.footrow{border-top:1px solid var(--line);align-items:center;gap:10px;padding:16px 22px;background:var(--light);border-radius:0 0 13px 13px}
+.footrow button{margin-left:auto;flex:none}
+.task .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.source-line{grid-template-columns:minmax(52px,1fr) 1.4fr auto;gap:10px}
+.source-line span:first-child,.detailBar h2,.dock .grow p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source-line .mono{font-size:12px}
+.track .u,.key.u{background:#ccd8da}
+.detailBar>.row:first-child,.proofItem .row,.heading>div:first-child{min-width:0}
+.detailBar>.row:last-child,.proofItem .badge,.act{flex:none}
+.detailBar h2{max-width:26vw}
+.detailBody,.detailBody>*{min-width:0}
+.detailBody .q,.step span:nth-child(2){white-space:pre-wrap}
+.vinvalid{background:#932960}
+.statusline{overflow-wrap:anywhere}
+.statusline span{max-width:100%}
+.sourceTable td{overflow-wrap:anywhere;max-width:220px}
+.label,summary{font-weight:550;margin-bottom:7px;display:block}
+summary{cursor:pointer;color:var(--teal);display:list-item}
+details p{margin-top:9px}
+.drop{border:1.5px dashed #88b7aa;border-radius:10px;background:#f6fbf9;color:var(--teal);display:grid;text-align:center;justify-items:center;gap:5px;position:relative;padding:24px 15px;overflow:hidden}
+.drop .upicon{margin-bottom:4px}
+.drop:hover,.drop.over,.drop:focus-within{background:#ebf8f2;border-color:#007764}
+.drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.edit{gap:6px;font-size:13px;font-weight:550}
+.edit input{width:100%;min-width:0;font-size:14px;border:1px solid var(--line);border-radius:7px;background:white;padding:9px 12px;font-weight:400}
+.choices{display:grid;margin-top:10px;gap:7px}
+.choices label{background:#f7f9f9;border:1px solid #e0e8e6;border-radius:7px;padding:9px;cursor:pointer}
+.choices label:has(input:checked){background:#e8f7f0;border-color:#73af9e}
+.choices strong{margin-left:auto;white-space:nowrap}
+.preview,.roster{font-size:13px}
+.roster{padding:7px 12px;border-radius:7px;line-height:1.9;background:var(--light);color:#506669;margin-top:7px;max-height:160px;overflow:auto}
+.roster .row+.row{border-top:1px solid var(--line)}
+.roster .tool{flex:none}
+#error{color:var(--bad);font-size:13px}
+#error:empty{display:none}
+.dialog-wrap,.dialog-body,.dialog-body>*{min-width:0}
+.filters{flex-wrap:wrap}
+.filters .chip{white-space:normal}
+.statusline .tag{white-space:normal}
+.heading .meta{overflow-wrap:anywhere}
+.work .railTop{flex:none}
+.basketRow .row{min-width:0}
+.hero .meta{max-width:46em}
+.review .heading .meta{word-break:normal}
+.review .work .detailBar .row:first-child{overflow:hidden}
+
+@media(max-width:950px){.bar{gap:14px}
+.barTools .btn{padding:0 10px}
+.nav{gap:10px}
+.hero .legend{gap:6px 12px}
+.review .work .detailBar .row:first-child .tag{display:none}
+.source-line{gap:5px}
+.heading .meta{gap:6px}
+}
+
+@media(max-width:740px){.container .heading{flex-wrap:wrap;gap:12px}
+.heading .meta{max-width:100%}
+.filelabel{max-width:51vw}
+.barTools .btn{padding-inline:8px}
+.footrow{padding:13px}
+.dialog-wrap .dock .btn{padding:0 9px}
+.detailBar h2{max-width:33vw}
+.hero h1{font-size:22px}
+.hero-left .meta{font-size:13px}
+.heading .act{width:100%;display:grid;grid-template-columns:1fr 1fr}
+.dialog-body{gap:13px}
+.dialog-wrap .dock{gap:6px}
+.drop{padding:15px}
+.edit input{font-size:16px}
+.choices label{font-size:13px}
+.detailBar .row:last-child{gap:3px}
+.radioSet label{font-size:12px}
+.detailBar .row:first-child{gap:3px}
+.hero .stats .focusN b{font-size:22px}
+.detailBar h2{max-width:29vw}
+.detailBar .tool{width:30px}
+.review .heading .meta{display:block}
+.review .heading>div:first-child{gap:5px}
+}
+
+@media(max-width:390px){.barTools .btn{font-size:12px;gap:4px;padding-inline:6px}
+.dialog-wrap .dock .btn{font-size:12px;padding-inline:7px}
+.hero h1{font-size:20px}
+.dialog-wrap .dock .btn svg{display:none}
+.brand svg{width:25px}
+.brand{gap:4px}
+.detailBar .row:first-child .tool{width:24px}
+.detailBar .row:last-child .tool{width:27px}
+.review .heading{gap:7px}
+.barTools{gap:4px}
+}
+
+@media(max-width:350px){.hero h1{font-size:18px}
+.heroicon{width:28px;height:28px}
+.detailBar h2{max-width:27vw}
+.barTools .btn{font-size:11px}
+.hero .stats .focusN b{font-size:20px}
+.dialog-body{padding-inline:12px}
+.legend{font-size:11px}
+.heading .row .tag{font-size:11px}
+}
+
+@media(max-width:740px){.heading .meta .sep{display:none}
+.heading .meta .nrows:before{content:'·';padding-right:6px}
+.heading .meta{column-gap:7px;row-gap:4px}
+.nrows{white-space:nowrap}
+.sourceTable td{overflow-wrap:anywhere;max-width:120px}
+.hero-left .row h1{overflow-wrap:normal}
+}
+
+@media(min-width:741px) and (max-height:780px){.work .detailBody .help{padding-block:7px;font-size:12px}
+.work .detailBody .steps{gap:0}
+}
+
+.dialog-body .preview .roster{max-height:185px}
+
+.basketRow .roster{max-height:235px}
+
+body:not(.inspect) #toast{pointer-events:none;top:auto;bottom:16px}
+body:not(.inspect) #toast.show{max-width:86vw;text-align:center}
+.drop strong{min-width:0;max-width:100%}
+
+.practice{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+
+.practice .btn{font-size:13px;padding:7px 11px}
+
+@media(max-width:400px){.practice .btn{font-size:12px;padding-inline:6px}
+.practice{gap:5px}
+}
+</style></head>
+<body>
+<div id="root"></div><dialog id="layer" aria-labelledby="d-title"></dialog><div id="toast" role="status" aria-live="polite"></div><noscript>请启用浏览器 JavaScript 后再打开此离线报告。</noscript>
+<script>(() => {
+'use strict';
+const icons = {"ArrowLeft":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","ArrowRight":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","ArrowUpRight":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","ChevronLeft":"<path d=\"m15 18-6-6 6-6\"/>","CircleCheck":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","Clock3":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","Inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","Info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","Layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","ListFilter":"<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>","Maximize2":"<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>","Minimize2":"<path d=\"m14 10 7-7\"/><path d=\"M20 10h-6V4\"/><path d=\"m3 21 7-7\"/><path d=\"M4 14h6v6\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","OctagonAlert":"<path d=\"M12 16h.01\"/><path d=\"M12 8v4\"/><path d=\"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z\"/>","ListChecks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","ScanLine":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","ArrowUpDown":"<path d=\"m21 16-4 4-4-4\"/><path d=\"M17 20V4\"/><path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/>","LockKeyhole":"<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>","FolderOpen":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","ScanSearch":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"m16 16-1.9-1.9\"/>","ClipboardCheck":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","FileWarning":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>"};
+const demoData = () => "{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"GEO-001\",\"problem_id\":\"geo_p1\",\"problem_group_id\":\"GEO-Q1\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"直角三角形的两条直角边长为 6 和 8，求内切圆与外接圆的半径。\",\"steps\":[\"设斜边长为 c，由勾股定理得 c² = 6² + 8²。\",\"两项相加得 c² = 100。\",\"边长为正，所以 c = 10。\",\"三角形的半周长为 s = (6 + 8 + 10) / 2 = 12。\",\"三角形的面积为 S = 6 × 8 / 2 = 24。\",\"内切圆半径为 S / (2s) = 1。\",\"直角三角形的外心是斜边的中点。\",\"因此外接圆半径等于斜边长的一半。\",\"代入 c = 10，得到外接圆半径为 5。\"],\"gold\":[1,1,1,1,1,-1,null,null,null]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-002\",\"problem_id\":\"geo_p2\",\"problem_group_id\":\"GEO-Q2\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"等腰三角形 ABC 中，AB = AC = 13，BC = 10。求底边上的高和三角形的面积。\",\"steps\":[\"取 BC 的中点 D，连接 AD。\",\"等腰三角形底边上的中线也是高，所以 AD 垂直于 BC。\",\"由中点的定义得 BD = 5。\",\"在直角三角形 ABD 中，AD² = AB² − BD²。\",\"代入边长得 AD² = 169 − 25 = 144。\",\"因此底边上的高 AD = 12。\",\"以 BC 为底，面积 S = BC × AD / 2。\",\"代入底和高得 S = 10 × 12 / 2。\",\"所以三角形的面积为 60。\"],\"gold\":[1,1,1,1,1,1,null,null,null]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"GEO-003\",\"problem_id\":\"geo_p3\",\"problem_group_id\":\"GEO-Q3\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"一个矩形的对角线长为 13，短边长为 5。求矩形的外接圆面积和矩形面积。\",\"steps\":[\"设矩形长边为 a，由勾股定理得 a² + 5² = 13²。\",\"移项可得 a² = 169 − 25 = 144。\",\"于是长边 a = 12。\",\"矩形的两条对角线相等且互相平分，交点到四个顶点的距离相等。\",\"所以外接圆的直径为 13。\",\"外接圆的面积为 π × 13² = 169π。\",\"矩形的面积等于长边与短边的乘积。\",\"代入两边长度，得到矩形面积为 12 × 5。\",\"因此矩形的面积为 60。\"],\"gold\":[1,1,1,1,1,-1,null,null,null]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-004\",\"problem_id\":\"geo_p4\",\"problem_group_id\":\"GEO-Q4\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"半径为 5 的圆中，弦 AB 长为 8。求圆心到弦的距离，以及弦中点到劣弧 AB 中点的距离。\",\"steps\":[\"记圆心为 O，取弦 AB 的中点 M。\",\"由垂径定理的推论，OM 垂直于 AB。\",\"因为 AB = 8，所以 AM = 4。\",\"在直角三角形 OMA 中，OM² = OA² − AM²。\",\"代入得 OM² = 25 − 16 = 9。\",\"故圆心到弦的距离为 3。\",\"设射线 OM 与圆交于 P，则 P 为劣弧 AB 的中点。\",\"由于 M 在 O、P 之间，MP = OP − OM。\",\"所以 MP = 5 − 3 = 2。\"],\"gold\":[1,1,1,1,1,1,null,null,null]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"GEO-005\",\"problem_id\":\"geo_p5\",\"problem_group_id\":\"GEO-Q5\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"正六边形内接于半径为 4 的圆，求正六边形的周长和面积。\",\"steps\":[\"把圆心与六个顶点分别连接，得到六个全等的三角形。\",\"每个三角形在圆心处的角为 360° / 6 = 60°。\",\"该角的两边都是半径，所以两个底角相等。\",\"两个底角各为 60°，因此这六个三角形都是等边三角形。\",\"正六边形的边长等于外接圆半径，即 4。\",\"所以正六边形的周长为 5 × 4 = 20。\",\"每个等边三角形的高为 √(4² − 2²) = 2√3。\",\"每个三角形的面积为 4 × 2√3 / 2 = 4√3。\",\"六个三角形的面积之和为 24√3。\"],\"gold\":[1,1,1,1,1,-1,null,null,null]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-006\",\"problem_id\":\"geo_p6\",\"problem_group_id\":\"GEO-Q6\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"直角梯形 ABCD 中，AB ∥ CD，AD 垂直于 AB，AB = 11，CD = 5，BC = 10。求梯形的高与面积。\",\"steps\":[\"过 C 作 CE 垂直于 AB，垂足为 E。\",\"四边形 AECD 是矩形，故 AE = CD = 5。\",\"由于 AB 较长，E 在线段 AB 内，故 BE = 11 − 5 = 6。\",\"在直角三角形 BEC 中，CE² = BC² − BE²。\",\"代入得 CE² = 100 − 36 = 64。\",\"所以梯形的高 CE = 8。\",\"梯形面积 S 等于两底之和的一半乘以高。\",\"两底之和的一半为 (11 + 5) / 2 = 8。\",\"因而 S = 8 × 8 = 64。\"],\"gold\":[1,1,1,1,1,1,null,null,null]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-007\",\"problem_id\":\"geo_p7\",\"problem_group_id\":\"GEO-Q7\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"菱形 ABCD 的两条对角线长分别为 10 和 24。求它的周长与面积。\",\"steps\":[\"设两条对角线相交于 O，且 AC = 10，BD = 24。\",\"菱形的对角线互相平分，所以 AO = 5，BO = 12。\",\"菱形的对角线互相垂直，因此 ∠AOB = 90°。\",\"由勾股定理得 AB² = 5² + 12² = 169。\",\"所以菱形边长为 13。\",\"菱形的周长为 4 × 13 = 52。\",\"两条对角线将菱形分成四个全等的直角三角形。\",\"每个直角三角形的面积为 5 × 12 / 2 = 30。\",\"所以菱形的面积为 4 × 30 = 120。\"],\"gold\":[1,1,null,null,1,1,1,null,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-008\",\"problem_id\":\"geo_p8\",\"problem_group_id\":\"GEO-Q8\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"在三角形 ABC 中，D、E 分别是 AB、AC 的中点，BC = 14，三角形 ABC 的面积为 48。求 DE 的长和四边形 DBCE 的面积。\",\"steps\":[\"由中点的定义，AD / AB = AE / AC = 1/2。\",\"两个三角形 ADE、ABC 在 A 处的夹角相等。\",\"根据两边成比例且夹角相等，三角形 ADE 与 ABC 相似。\",\"对应边之比 DE / BC = AD / AB = 1/2。\",\"代入 BC = 14，得到 DE = 7。\",\"相似三角形的面积之比等于相似比的平方。\",\"所以三角形 ADE 与 ABC 的面积之比为 1/4。\",\"三角形 ADE 的面积为 48 / 4 = 12。\",\"四边形 DBCE 的面积为 48 − 12 = 36。\"],\"gold\":[1,null,1,1,1,null,null,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-009\",\"problem_id\":\"geo_p9\",\"problem_group_id\":\"GEO-Q9\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"一个正方形的对角线长为 6，求它的面积。\",\"steps\":[\"设边长为 a，由勾股定理得 2a² = 6²。\",\"所以 a² = 18，正方形的面积为 18。\"],\"gold\":[1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-010\",\"problem_id\":\"geo_p10\",\"problem_group_id\":\"GEO-Q10\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"三角形三个内角的度数之比为 2∶3∶4，求最大的内角。\",\"steps\":[\"设三个内角的度数分别为 2x、3x 和 4x。\",\"由内角和为 180° 得 9x = 180，故 x = 20。\",\"因此最大的内角为 80°。\"],\"gold\":[1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-011\",\"problem_id\":\"geo_p11\",\"problem_group_id\":\"GEO-Q11\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"半径为 6、圆心角为 120° 的扇形，其弧长是多少？\",\"steps\":[\"该弧占圆周的 120° / 360° = 1/3。\",\"所以弧长为 2π × 6 / 3 = 4π。\"],\"gold\":[1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"problem_id\":\"alg_p2\",\"problem_group_id\":\"ALG-Q2\",\"domain\":\"algebra\",\"dataset\":\"alg_demo\",\"source\":\"model_b\",\"statement\":\"解方程 3(x − 2) = 12。\",\"uid\":\"ALG-001\",\"split\":\"train\",\"steps\":[\"等式两边同除以 3，得到 x − 2 = 4。\",\"两边同加 2，解得 x = 6。\"],\"gold\":[1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"problem_id\":\"alg_p2\",\"problem_group_id\":\"ALG-Q2\",\"domain\":\"algebra\",\"dataset\":\"alg_demo\",\"source\":\"model_b\",\"statement\":\"解方程 3(x − 2) = 12。\",\"uid\":\"ALG-002\",\"split\":\"test\",\"steps\":[\"将左侧展开，得到 3x − 6 = 12。\",\"移项得 3x = 12 − 6 = 6。\",\"所以原方程的解是 x = 2。\"],\"gold\":[1,-1,-1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"not_recorded_in_delivery\",\"proof_label\":\"incorrect\",\"uid\":\"NUM-001\",\"problem_id\":\"num_p1\",\"problem_group_id\":\"NUM-Q1\",\"domain\":\"number_theory\",\"dataset\":\"nt_demo\",\"source\":\"model_c\",\"split\":\"test\",\"statement\":\"判断 91 是否为素数。\",\"steps\":[\"91 是奇数，不能被 2 整除。\",\"因此 91 一定是素数。\"],\"gold\":[1,-1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"NUM-002\",\"problem_id\":\"num_p2\",\"problem_group_id\":\"NUM-Q2\",\"domain\":\"number_theory\",\"dataset\":\"nt_demo\",\"source\":\"model_c\",\"split\":\"test\",\"statement\":\"求 12 和 18 的最小公倍数。\",\"steps\":[\"12 = 2² × 3，18 = 2 × 3²。\",\"取每个质因子较小的指数，所以最小公倍数为 2 × 3 = 6。\"],\"gold\":[1,-1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-01\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"NUM-003\",\"problem_id\":\"num_p3\",\"problem_group_id\":\"NUM-Q3\",\"domain\":\"number_theory\",\"dataset\":\"nt_demo\",\"source\":\"model_c\",\"split\":\"test\",\"statement\":\"判断 2 的 10 次方除以 3 的余数。\",\"steps\":[\"2 除以 3 的余数为 2。\",\"因此 2 的任意正整数次方除以 3 的余数都为 2。\",\"所以 2 的 10 次方除以 3 的余数为 2。\"],\"gold\":[1,-1,-1]}\n";
+const fixedData = () => "{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"GEO-001\",\"problem_id\":\"geo_p1\",\"problem_group_id\":\"GEO-Q1\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"直角三角形的两条直角边长为 6 和 8，求内切圆与外接圆的半径。\",\"steps\":[\"设斜边长为 c，由勾股定理得 c² = 6² + 8²。\",\"两项相加得 c² = 100。\",\"边长为正，所以 c = 10。\",\"三角形的半周长为 s = (6 + 8 + 10) / 2 = 12。\",\"三角形的面积为 S = 6 × 8 / 2 = 24。\",\"内切圆半径为 S / (2s) = 1。\",\"直角三角形的外心是斜边的中点。\",\"因此外接圆半径等于斜边长的一半。\",\"代入 c = 10，得到外接圆半径为 5。\"],\"gold\":[1,1,1,1,1,-1,1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-002\",\"problem_id\":\"geo_p2\",\"problem_group_id\":\"GEO-Q2\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"等腰三角形 ABC 中，AB = AC = 13，BC = 10。求底边上的高和三角形的面积。\",\"steps\":[\"取 BC 的中点 D，连接 AD。\",\"等腰三角形底边上的中线也是高，所以 AD 垂直于 BC。\",\"由中点的定义得 BD = 5。\",\"在直角三角形 ABD 中，AD² = AB² − BD²。\",\"代入边长得 AD² = 169 − 25 = 144。\",\"因此底边上的高 AD = 12。\",\"以 BC 为底，面积 S = BC × AD / 2。\",\"代入底和高得 S = 10 × 12 / 2。\",\"所以三角形的面积为 60。\"],\"gold\":[1,1,1,1,1,1,1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"GEO-003\",\"problem_id\":\"geo_p3\",\"problem_group_id\":\"GEO-Q3\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"一个矩形的对角线长为 13，短边长为 5。求矩形的外接圆面积和矩形面积。\",\"steps\":[\"设矩形长边为 a，由勾股定理得 a² + 5² = 13²。\",\"移项可得 a² = 169 − 25 = 144。\",\"于是长边 a = 12。\",\"矩形的两条对角线相等且互相平分，交点到四个顶点的距离相等。\",\"所以外接圆的直径为 13。\",\"外接圆的面积为 π × 13² = 169π。\",\"矩形的面积等于长边与短边的乘积。\",\"代入两边长度，得到矩形面积为 12 × 5。\",\"因此矩形的面积为 60。\"],\"gold\":[1,1,1,1,1,-1,1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-004\",\"problem_id\":\"geo_p4\",\"problem_group_id\":\"GEO-Q4\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"半径为 5 的圆中，弦 AB 长为 8。求圆心到弦的距离，以及弦中点到劣弧 AB 中点的距离。\",\"steps\":[\"记圆心为 O，取弦 AB 的中点 M。\",\"由垂径定理的推论，OM 垂直于 AB。\",\"因为 AB = 8，所以 AM = 4。\",\"在直角三角形 OMA 中，OM² = OA² − AM²。\",\"代入得 OM² = 25 − 16 = 9。\",\"故圆心到弦的距离为 3。\",\"设射线 OM 与圆交于 P，则 P 为劣弧 AB 的中点。\",\"由于 M 在 O、P 之间，MP = OP − OM。\",\"所以 MP = 5 − 3 = 2。\"],\"gold\":[1,1,1,1,1,1,1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"GEO-005\",\"problem_id\":\"geo_p5\",\"problem_group_id\":\"GEO-Q5\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"正六边形内接于半径为 4 的圆，求正六边形的周长和面积。\",\"steps\":[\"把圆心与六个顶点分别连接，得到六个全等的三角形。\",\"每个三角形在圆心处的角为 360° / 6 = 60°。\",\"该角的两边都是半径，所以两个底角相等。\",\"两个底角各为 60°，因此这六个三角形都是等边三角形。\",\"正六边形的边长等于外接圆半径，即 4。\",\"所以正六边形的周长为 5 × 4 = 20。\",\"每个等边三角形的高为 √(4² − 2²) = 2√3。\",\"每个三角形的面积为 4 × 2√3 / 2 = 4√3。\",\"六个三角形的面积之和为 24√3。\"],\"gold\":[1,1,1,1,1,-1,1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-006\",\"problem_id\":\"geo_p6\",\"problem_group_id\":\"GEO-Q6\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"直角梯形 ABCD 中，AB ∥ CD，AD 垂直于 AB，AB = 11，CD = 5，BC = 10。求梯形的高与面积。\",\"steps\":[\"过 C 作 CE 垂直于 AB，垂足为 E。\",\"四边形 AECD 是矩形，故 AE = CD = 5。\",\"由于 AB 较长，E 在线段 AB 内，故 BE = 11 − 5 = 6。\",\"在直角三角形 BEC 中，CE² = BC² − BE²。\",\"代入得 CE² = 100 − 36 = 64。\",\"所以梯形的高 CE = 8。\",\"梯形面积 S 等于两底之和的一半乘以高。\",\"两底之和的一半为 (11 + 5) / 2 = 8。\",\"因而 S = 8 × 8 = 64。\"],\"gold\":[1,1,1,1,1,1,1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-007\",\"problem_id\":\"geo_p7\",\"problem_group_id\":\"GEO-Q7\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"菱形 ABCD 的两条对角线长分别为 10 和 24。求它的周长与面积。\",\"steps\":[\"设两条对角线相交于 O，且 AC = 10，BD = 24。\",\"菱形的对角线互相平分，所以 AO = 5，BO = 12。\",\"菱形的对角线互相垂直，因此 ∠AOB = 90°。\",\"由勾股定理得 AB² = 5² + 12² = 169。\",\"所以菱形边长为 13。\",\"菱形的周长为 4 × 13 = 52。\",\"两条对角线将菱形分成四个全等的直角三角形。\",\"每个直角三角形的面积为 5 × 12 / 2 = 30。\",\"所以菱形的面积为 4 × 30 = 120。\"],\"gold\":[1,1,1,1,1,1,1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-008\",\"problem_id\":\"geo_p8\",\"problem_group_id\":\"GEO-Q8\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"在三角形 ABC 中，D、E 分别是 AB、AC 的中点，BC = 14，三角形 ABC 的面积为 48。求 DE 的长和四边形 DBCE 的面积。\",\"steps\":[\"由中点的定义，AD / AB = AE / AC = 1/2。\",\"两个三角形 ADE、ABC 在 A 处的夹角相等。\",\"根据两边成比例且夹角相等，三角形 ADE 与 ABC 相似。\",\"对应边之比 DE / BC = AD / AB = 1/2。\",\"代入 BC = 14，得到 DE = 7。\",\"相似三角形的面积之比等于相似比的平方。\",\"所以三角形 ADE 与 ABC 的面积之比为 1/4。\",\"三角形 ADE 的面积为 48 / 4 = 12。\",\"四边形 DBCE 的面积为 48 − 12 = 36。\"],\"gold\":[1,1,1,1,1,1,1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-009\",\"problem_id\":\"geo_p9\",\"problem_group_id\":\"GEO-Q9\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"一个正方形的对角线长为 6，求它的面积。\",\"steps\":[\"设边长为 a，由勾股定理得 2a² = 6²。\",\"所以 a² = 18，正方形的面积为 18。\"],\"gold\":[1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-010\",\"problem_id\":\"geo_p10\",\"problem_group_id\":\"GEO-Q10\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"三角形三个内角的度数之比为 2∶3∶4，求最大的内角。\",\"steps\":[\"设三个内角的度数分别为 2x、3x 和 4x。\",\"由内角和为 180° 得 9x = 180，故 x = 20。\",\"因此最大的内角为 80°。\"],\"gold\":[1,1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"uid\":\"GEO-011\",\"problem_id\":\"geo_p11\",\"problem_group_id\":\"GEO-Q11\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_a\",\"split\":\"train\",\"statement\":\"半径为 6、圆心角为 120° 的扇形，其弧长是多少？\",\"steps\":[\"该弧占圆周的 120° / 360° = 1/3。\",\"所以弧长为 2π × 6 / 3 = 4π。\"],\"gold\":[1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"correct_complete\",\"problem_id\":\"alg_p2\",\"problem_group_id\":\"ALG-Q2\",\"domain\":\"algebra\",\"dataset\":\"alg_demo\",\"source\":\"model_b\",\"statement\":\"解方程 3(x − 2) = 12。\",\"uid\":\"ALG-001\",\"split\":\"test\",\"steps\":[\"等式两边同除以 3，得到 x − 2 = 4。\",\"两边同加 2，解得 x = 6。\"],\"gold\":[1,1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"problem_id\":\"alg_p2\",\"problem_group_id\":\"ALG-Q2\",\"domain\":\"algebra\",\"dataset\":\"alg_demo\",\"source\":\"model_b\",\"statement\":\"解方程 3(x − 2) = 12。\",\"uid\":\"ALG-002\",\"split\":\"test\",\"steps\":[\"将左侧展开，得到 3x − 6 = 12。\",\"移项得 3x = 12 − 6 = 6。\",\"所以原方程的解是 x = 2。\"],\"gold\":[1,-1,-1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"NUM-001\",\"problem_id\":\"num_p1\",\"problem_group_id\":\"NUM-Q1\",\"domain\":\"number_theory\",\"dataset\":\"nt_demo\",\"source\":\"model_c\",\"split\":\"test\",\"statement\":\"判断 91 是否为素数。\",\"steps\":[\"91 是奇数，不能被 2 整除。\",\"因此 91 一定是素数。\"],\"gold\":[1,-1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"NUM-002\",\"problem_id\":\"num_p2\",\"problem_group_id\":\"NUM-Q2\",\"domain\":\"number_theory\",\"dataset\":\"nt_demo\",\"source\":\"model_c\",\"split\":\"test\",\"statement\":\"求 12 和 18 的最小公倍数。\",\"steps\":[\"12 = 2² × 3，18 = 2 × 3²。\",\"取每个质因子较小的指数，所以最小公倍数为 2 × 3 = 6。\"],\"gold\":[1,-1]}\n{\"synthetic\":true,\"data_version\":\"DEMO-02\",\"label_source\":\"human_confirmed\",\"proof_label\":\"incorrect\",\"uid\":\"NUM-003\",\"problem_id\":\"num_p3\",\"problem_group_id\":\"NUM-Q3\",\"domain\":\"number_theory\",\"dataset\":\"nt_demo\",\"source\":\"model_c\",\"split\":\"test\",\"statement\":\"判断 2 的 10 次方除以 3 的余数。\",\"steps\":[\"2 除以 3 的余数为 2。\",\"因此 2 的任意正整数次方除以 3 的余数都为 2。\",\"所以 2 的 10 次方除以 3 的余数为 2。\"],\"gold\":[1,-1,-1]}\n";
+const specimen = () => "{\"uid\":\"sample_0001\",\"problem_id\":\"p001\",\"problem_group_id\":\"example_A\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_x\",\"split\":\"train\",\"proof_label\":\"incorrect\",\"label_source\":\"human_confirmed\",\"statement\":\"一个正方形的边长为 5，求它的对角线长。\",\"steps\":[\"设对角线长为 d，由勾股定理得 d² = 5² + 5²。\",\"两项相加得 d² = 25。\",\"由于 d 为正，d = 5。\",\"于是对角线和边长相等。\"],\"gold\":[1,-1,null,null],\"synthetic\":true}\n{\"uid\":\"sample_0002\",\"problem_id\":\"p001\",\"problem_group_id\":\"example_A\",\"domain\":\"geometry\",\"dataset\":\"geo_demo\",\"source\":\"model_y\",\"split\":\"train\",\"proof_label\":\"correct_complete\",\"label_source\":\"model_review_v2\",\"statement\":\"一个正方形的边长为 5，求它的对角线长。\",\"steps\":[\"设对角线长为 d，由勾股定理得 d² = 5² + 5² = 50。\",\"也就是说，对角线长度的平方为 50。\",\"因为 d > 0，所以 d = √50 = 5√2。\"],\"gold\":[1,0,1],\"synthetic\":true}\n{\"uid\":\"sample_0003\",\"problem_id\":\"p002\",\"problem_group_id\":\"example_B\",\"domain\":\"number_theory\",\"dataset\":\"nt_demo\",\"source\":\"model_z\",\"split\":\"test\",\"proof_label\":\"incorrect\",\"label_source\":\"not_recorded_in_delivery\",\"statement\":\"判断 57 是否为素数。\",\"steps\":[\"57 的个位是 7，所以它不能被 2 或 5 整除。\",\"因此 57 是素数。\"],\"gold\":[1,-1],\"synthetic\":true}\n";
+// EvalGuard v0.2.1 · deterministic checks over one local batch.
+const ruleNames = ['JSONL 解析', '必填字段与结构', '逐步标签取值', '同题组跨集合', '部分步骤没有标签', '跨批次比对', '翻译关联', '近似重复'];
+const fields = ['uid', 'problem_id', 'problem_group_id', 'domain', 'dataset', 'source', 'split', 'proof_label', 'label_source', 'statement'];
+const labelsOK = v => v === null || v === 1 || v === 0 || v === -1;
+const filled = v => typeof v === 'string' && v.trim().length > 0;
+const validSplit = v => ['train', 'dev', 'test'].includes(v);
+const sourceMissing = v => !filled(v) || v.trim().toLowerCase() === 'not_recorded_in_delivery';
+function scan(raw) {
+  const issues = [],
+    rows = [],
+    keys = new Map(),
+    meta = [],
+    versionSet = new Set(),
+    counts = [0, 0, 0, 0, 0];
+  let total = 0,
+    versionCount = 0,
+    syntheticRows = 0;
+  const add = (num, lines, msg, extra = {}, level = 'bad') => issues.push({
+    rule: 'EG-0' + num,
+    level,
+    lines,
+    message: msg,
+    ...extra
+  });
+  for (const [offset, line] of raw.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/).entries()) {
+    if (!line.trim()) continue;
+    let r,
+      ln = offset + 1;
+    total++;
+    counts[0]++;
+    try {
+      r = JSON.parse(line);
+    } catch {
+      add(1, [ln], '无法解析这一行。请检查引号、逗号和换行，每行仅放一条完整 JSON。');
+      continue;
+    }
+    counts[1]++;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) {
+      add(2, [ln], '这一行需要是一个 JSON 对象。');
+      continue;
+    }
+    if (r.synthetic === true) syntheticRows++;
+    if (filled(r.data_version)) {
+      versionSet.add(r.data_version.trim());
+      versionCount++;
+    }
+    const uid = filled(r.uid) ? r.uid.trim() : '';
+    const base = {
+      uid,
+      split: validSplit(r.split) ? r.split : null
+    };
+    let defects = fields.filter(k => k !== 'label_source' && !filled(r[k])).map(k => k + ' 缺失或不是非空字符串');
+    if (filled(r.split) && !validSplit(r.split)) defects.push('split 应为 train / dev / test');
+    if (sourceMissing(r.label_source)) defects.push('标签来源缺失，需补全 label_source');
+    const stepsOK = Array.isArray(r.steps) && r.steps.length > 0 && r.steps.every(filled);
+    if (!stepsOK) defects.push('steps 应为非空文本数组，每步都要有内容');
+    const hasGold = Array.isArray(r.gold);
+    if (!hasGold) defects.push('gold 缺失或不是数组');else if (Array.isArray(r.steps) && r.gold.length !== r.steps.length) defects.push('steps 与 gold 长度不一致（' + r.steps.length + ' / ' + r.gold.length + '）');
+    if (defects.length) add(2, [ln], defects.join('，'), {
+      ...base,
+      missing_source: sourceMissing(r.label_source)
+    });
+    if (filled(r.problem_group_id) && validSplit(r.split)) {
+      counts[3]++;
+      let id = r.problem_group_id.trim();
+      if (!keys.has(id)) keys.set(id, []);
+      keys.get(id).push({
+        uid,
+        line: ln,
+        split: r.split
+      });
+    }
+    if (filled(r.dataset) && filled(r.source)) {
+      meta.push({
+        dataset: r.dataset.trim(),
+        source: r.source.trim(),
+        result: r.proof_label
+      });
+    }
+    if (!hasGold) continue;
+    counts[2]++;
+    let invalid = [],
+      missing = [];
+    r.gold.forEach((v, j) => {
+      if (!labelsOK(v)) invalid.push(j + 1);
+      if (v === null) missing.push(j + 1);
+    });
+    if (invalid.length) add(3, [ln], '第 ' + invalid.join('、') + ' 步取值非法。只接受数字 −1、0、1 和显式 null。', {
+      ...base,
+      steps: invalid
+    });
+    if (!stepsOK || r.steps.length !== r.gold.length || !validSplit(r.split)) continue;
+    counts[4]++;
+    if (missing.length) add(5, [ln], '第 ' + rangesText(spansOf(missing)) + ' 步缺标', {
+      ...base,
+      steps: missing
+    }, r.split === 'train' ? 'warn' : 'bad');
+    // A missing label before the earliest recorded error prevents first-error attribution.
+    const err = r.gold.indexOf(-1) + 1,
+      spans = spansOf(missing),
+      first = missing[0],
+      untilEnd = spans.length === 1 && spans[0][1] === r.steps.length;
+    const known = err > 0 && (!first || err < first) && (!invalid.length || err < invalid[0]);
+    const shape = !missing.length ? '标签完整' : spans.length > 1 ? '分段缺标' : untilEnd ? '从第 ' + first + ' 步连续缺到末尾' : '第 ' + rangesText(spans) + ' 步缺标';
+    const safe = k => filled(r[k]) ? r[k].trim() : '';
+    rows.push({
+      uid: 'r' + ln,
+      name: uid,
+      line: ln,
+      group: safe('problem_group_id'),
+      problem: safe('problem_id'),
+      dataset: safe('dataset'),
+      domain: safe('domain'),
+      source: safe('source'),
+      split: r.split,
+      origin: sourceMissing(r.label_source) ? '未记录' : r.label_source.trim(),
+      question: safe('statement'),
+      steps: r.steps.map((text, j) => ({
+        text,
+        label: labelsOK(r.gold[j]) ? r.gold[j] : 'invalid'
+      })),
+      invalid,
+      gaps: missing,
+      err,
+      after: known && !!first,
+      known,
+      spans,
+      range: rangesText(spans),
+      shape,
+      untilEnd,
+      pattern: JSON.stringify([safe('dataset'), r.split, shape, ...(!safe('dataset') ? [ln] : [])])
+    });
+  }
+  if (!total) add(1, [], '文件中没有可检查的非空记录。');
+  for (const [group, entries] of keys) {
+    const splits = [...new Set(entries.map(m => m.split))];
+    if (splits.length > 1) add(4, entries.map(m => m.line), '题组 ' + group + ' 同时出现在 ' + splits.join(' / '), {
+      group,
+      entries
+    });
+  }
+  // Report source counts as supplied. Step validity is a separate question.
+  const origins = new Map();
+  for (let {
+    dataset,
+    source,
+    result
+  } of meta) {
+    const key = JSON.stringify([dataset, source]);
+    if (!origins.has(key)) origins.set(key, {
+      dataset,
+      source,
+      a: 0,
+      b: 0,
+      u: 0
+    });
+    origins.get(key)[result === 'correct_complete' ? 'a' : result === 'incorrect' ? 'b' : 'u']++;
+  }
+  const versions = [...versionSet];
+  return {
+    synthetic: total > 0 && syntheticRows === total,
+    total,
+    rows,
+    issues,
+    counts,
+    versions,
+    versionCount,
+    origins: [...origins.values()],
+    metaCount: meta.length
+  };
+}
+function spansOf(gaps) {
+  const spans = [];
+  for (let j of gaps) {
+    let r = spans.at(-1);
+    if (r && r[1] === j - 1) r[1] = j;else spans.push([j, j]);
+  }
+  return spans;
+}
+function rangesText(spans) {
+  return spans.map(([a, b]) => a === b ? String(a) : a + '–' + b).join('、');
+}
+
+// Shared rendering helpers. Escape input before inserting it into HTML.
+const $ = id => document.getElementById(id),
+  root = $('root'),
+  layer = $('layer'),
+  iconsize = 16;
+const i = (name, n = 16) => `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name] || ''}</svg>`;
+const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+const btn = (cmd, txt, cls = 'btn', title = '', dis = false) => `<button class="${cls}" data-cmd="${cmd}" ${title ? 'aria-label="' + esc(title) + '" title="' + esc(title) + '"' : ''} ${dis ? 'disabled' : ''}>${txt}</button>`;
+const tool = (cmd, icon, title, disabled = false, extra = '') => btn(cmd, i(icon), 'tool ' + extra, title, disabled);
+const tag = (txt, cls = 'info') => `<span class="tag ${cls}">${txt}</span>`;
+const logo = `<svg width="31" height="34" viewBox="0 0 32 34" fill="none" aria-hidden="true"><path d="M16 1 30 6v11c0 7-7 13-14 16C9 30 2 24 2 17V6Z" fill="#006f62"/><path d="M16 5.3 26 9v7.5c0 4.3-4.6 9.1-10 12V5.3Z" fill="#14967b"/><path d="m8.7 16 5 5 10-11" stroke="#dbffea" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const art = `<svg class="art" viewBox="0 0 500 220" preserveAspectRatio="none" aria-hidden="true">${Array.from({
+  length: 32
+}, (_, j) => `<path d="M ${115 + j * 10} -30 C ${160 + j * 8} 42 ${350 + j * 4} 35 ${236 + j * 5} 128 S ${156 + j * 12} 200 ${64 + j * 10} 276" stroke="#70c6ad" stroke-width=".75" fill="none" opacity="${.25 + .52 * Math.sin(j / 32 * Math.PI)}"/>`).join('')}</svg>`;
+function header() {
+  return `<header><div class="container bar row"><button data-cmd="home" class="brand row" aria-label="EvalGuard，回到报告首页">${logo}<span>Eval<i>Guard</i></span></button><nav class="nav" aria-label="主导航">${[['home', '检查总览'], ['review', '标签复核'], ['source', '来源分析']].map(([p, l]) => btn(p, l, 'tab ' + (st.page === p ? 'on' : ''))).join('')}</nav><div class="barTools row">${btn('import', i('FolderOpen') + '导入 JSONL', 'btn primary')}${btn('basket', i('Inbox', 16) + '反馈篮 <span class="counter" id="count">' + Object.keys(basket).length + '</span>', 'btn basketBtn')}</div></div></header>`;
+}
+const heading = (name, sub, actions = '') => `<div class="row between heading"><div class="stack" style="gap:6px"><h1>${name}</h1><div class="meta row wrap">${sub}</div></div>${actions}</div>`;
+const zero = (title, msg, actions = '', icon = 'CircleCheck') => `<div class="zero"><div class="round">${i(icon, 24)}</div><h3>${title}</h3><p>${msg}</p>${actions}</div>`;
+const crumbs = where => `<div class="row crumbs">${btn('return', '检查总览', 'txtbtn')}${i('ChevronRight', 13)}${where}</div>`;
+
+// Report state, coverage, task routing and descriptive source statistics.
+const small = matchMedia('(max-width:740px)');
+let downloadRequested = false;
+let basket = {},
+  dirty = false,
+  wide = false,
+  queueTab = 'all',
+  toastTimer,
+  mainY = 0,
+  railY = 0,
+  formInfo = null,
+  lastFocus = null;
+let R,
+  D,
+  gaps,
+  allIssues,
+  byKey,
+  patterns,
+  report,
+  runs = 0;
+const byId = id => byKey.get(id);
+const defaultState = {
+  page: 'home',
+  mode: 'all',
+  q: '',
+  uid: '',
+  step: 1,
+  sort: 'down',
+  all: false,
+  group: ''
+};
+let st = {
+  ...defaultState
+};
+const statusName = {
+  bad: '阻断',
+  warn: '警告',
+  pass: '通过',
+  info: '未执行',
+  part: '部分检查'
+};
+const splitText = v => ({
+  train: '训练集',
+  test: '测试集',
+  dev: '开发集'
+})[v];
+const len = a => a.reduce((s, p) => s + p.gaps.length, 0);
+const display = p => p.name || '第 ' + p.line + ' 行 · 无 UID';
+const vText = () => report.data_version || (R.versions.length > 1 ? '多版本' : R.versions.length ? '版本不完整' : '版本未提供');
+const reportLabel = () => esc(report.file_name) + ' · ' + esc(vText());
+const footer = () => `<footer class="row between"><span>${i('LockKeyhole', 13)}　仅在本机处理 · 刷新将清除导入内容与反馈</span><span>EvalGuard v0.2.1　/　试运行</span></footer>`;
+const nRule = j => 'EG-0' + (j + 1);
+function activate(raw, file, declared, demo, hash, initial = false) {
+  const r = scan(raw);
+  demo = demo || r.synthetic;
+  const ver = r.versions.length === 1 && r.total === r.versionCount ? r.versions[0] : null;
+  if (declared && r.versions.some(v => v !== declared)) throw new Error('手填版本与记录中的 data_version 不同。请核实后重试，或清空手填版本。');
+  const stamp = new Date().toISOString(),
+    code = Array.from(crypto.getRandomValues(new Uint8Array(6)), v => v.toString(16).padStart(2, '0')).join('');
+  report = {
+    report_id: 'EG-' + code.toUpperCase(),
+    file_name: file,
+    data_version: declared || ver,
+    version_source: declared ? '手动填写' : ver ? 'data_version' : '未确定',
+    file_versions: r.versions,
+    versioned_rows: r.versionCount,
+    sha256: hash || null,
+    generated_at: stamp,
+    tool_version: '0.2.1',
+    demo
+  };
+  R = r;
+  D = R.rows;
+  gaps = D.filter(p => p.gaps.length);
+  byKey = new Map(D.map(p => [p.uid, p]));
+  patterns = new Map();
+  for (let p of gaps) {
+    if (!patterns.has(p.pattern)) patterns.set(p.pattern, []);
+    patterns.get(p.pattern).push(p);
+  }
+  allIssues = taskGroups();
+  basket = {};
+  dirty = false;
+  downloadRequested = false;
+  wide = false;
+  queueTab = 'all';
+  mainY = 0;
+  railY = 0;
+  formInfo = null;
+  st = {
+    ...defaultState
+  };
+  runs++;
+  if (layer.open) layer.close();
+  if (initial) readHash();else {
+    historySet();
+    render();
+    scrollTo(0, 0);
+    notify(demo ? '已检查模拟数据，反馈篮已重置。' : '已生成独立检查报告，反馈篮已重置。');
+  }
+}
+function checks() {
+  return ruleNames.map((name, j) => {
+    const id = nRule(j),
+      hits = R.issues.filter(x => x.rule === id),
+      count = R.counts[j] || 0;
+    return {
+      id,
+      name: j === 4 ? '逐步标签完整性' : name,
+      count,
+      status: hits.some(x => x.level === 'bad') ? 'bad' : hits.length ? 'warn' : !count ? 'info' : count < R.total ? 'part' : 'pass',
+      hits: hits.length
+    };
+  });
+}
+function taskGroups() {
+  const out = [];
+  for (let j of [0, 1, 2, 3, 4]) {
+    const id = nRule(j);
+    for (const level of ['bad', 'warn']) {
+      const hits = R.issues.filter(x => x.rule === id && x.level === level);
+      if (!hits.length) continue;
+      let title = ruleNames[j],
+        text = hits[0].message,
+        val = hits.length + ' 条记录';
+      if (j === 0) val = R.total ? hits.length + ' 行' : '空文件';
+      if (j === 1 && hits.every(t => t.missing_source && t.message.startsWith('标签来源缺失'))) title = '标签来源缺失';
+      if (j === 1 || j === 2) text = (hits[0].uid || '第 ' + hits[0].lines[0] + ' 行') + ' · ' + text;
+      if (j === 1 && hits.length > 1 && hits.some(x => x.missing_source) && title !== '标签来源缺失') text = '含标签来源缺失，展开核对其他字段。';
+      if (j === 3) val = hits.length + ' 个题组';
+      if (j === 4) {
+        text = [...new Set(hits.map(x => splitText(x.split)))].join('、') + ' · ' + hits.length + ' 份证明';
+        val = hits.reduce((n, x) => n + x.steps.length, 0) + ' 步';
+      }
+      out.push({
+        id,
+        title,
+        level,
+        text,
+        val,
+        hits
+      });
+    }
+  }
+  return out;
+}
+function tasks() {
+  const items = allIssues.map((x, j) => ({
+    ...x,
+    j
+  })).filter(t => queueTab === 'all' || t.level === queueTab);
+  return `<div class="head"><h2>待办清单<span class="num">${allIssues.length}</span></h2>${allIssues.length ? `<div class="chips">${[['all', '全部'], ['bad', '阻断'], ['warn', '警告']].map(([k, n]) => btn('tab:' + k, n, 'chip ' + (k === queueTab ? 'active' : ''))).join('')}</div>` : ''}</div>
+  <div class="tasks">${items.length ? items.map(({
+    id,
+    level,
+    title,
+    text,
+    val,
+    j
+  }) => btn('issue:' + j, `${tag(statusName[level], level)}<span><strong>${title}</strong><span class="sub">${id}　${esc(text)}</span></span><span class="val">${val}${id === 'EG-05' ? '　复核' : ''}</span>${i('ChevronRight', 16)}`, 'task ' + (id === 'EG-05' ? 'special' : ''))).join('') : allIssues.length ? zero('当前筛选没有待办', '切换到全部查看其他问题。', btn('tab:all', '显示全部', 'btn soft'), 'ListFilter') : zero('本批五项检查未发现异常', '仍需核对历史题组、翻译关联和近似重复。', btn('coverage', '查看覆盖范围', 'btn soft'), 'ClipboardCheck')}</div>
+  <div class="footrow">${i('Clock3', 16)}<span>未执行　跨批次比对、翻译关联、近似重复</span>${btn('coverage', '详情', 'txtbtn')}</div>`;
+}
+const bars = (a, b, u) => `<div class="track" role="img" aria-label="正确 ${a} 份，错误 ${b} 份，未知 ${u} 份">${[a, b, u].map((n, j) => n ? `<span class="${['a', 'b', 'u'][j]}" style="flex:${n}"></span>` : '').join('')}</div>`;
+const keybar = () => '<div class="track-labels"><span><i class="key a"></i>正确</span><span><i class="key b"></i>错误</span><span><i class="key u"></i>未知</span></div>';
+function home() {
+  const c = checks(),
+    bad = c.filter(x => x.status === 'bad').length,
+    warn = c.filter(x => x.status === 'warn').length;
+  const leak = allIssues.some(x => x.id === 'EG-04'),
+    src = allIssues.some(x => x.id === 'EG-02' && x.hits.some(t => t.missing_source));
+  const next = leak ? '先核对题组编号、历史划分和训练记录，再决定题组归属。' + (src ? '标签来源可同步补齐。' : '') : bad ? '按行核对阻断项，修复后重新导入。未执行的检查仍需另行完成。' : warn ? '先请交付人核对训练集的缺标情况，再补做其他检查。' : '本批 5 项基础检查通过。另有 3 项未执行，需单独核对。';
+  const origins = R.origins.slice(0, 3);
+  return `<main class="container">${heading('数学证明入库检查', tag(report.demo ? '模拟数据' : '本地文件', report.demo ? 'info' : 'pass') + '<span class="mono filelabel">' + esc(report.file_name) + '</span><span class="sep"></span>' + esc(vText()) + '<span class="sep"></span><span class="nrows">' + R.total + ' 条非空记录</span>', '<div class="row act">' + btn('coverage', i('ListChecks') + '检查记录') + btn('results', i('Download') + '导出结果') + '</div>')}
+  <section class="hero">${art}<div class="hero-left"><div class="row"><span class="heroicon">${i(bad ? 'OctagonAlert' : 'Clock3', 23)}</span><h1>${bad ? '需要修复，暂不能入库' : '检查未完成，暂缓入库'}</h1></div><p class="meta">${next}</p></div>
+  <div class="stats"><div class="row between"><span class="focusN"><b>${bad}</b> 项阻断　 <b>${warn}</b> 项警告</span>${btn('coverage', '检查明细 ' + i('ChevronRight', 14), 'txtbtn')}</div>
+  <div class="strip">${c.map(x => `<span class="${x.status}" title="${x.name} · ${statusName[x.status]}"></span>`).join('')}</div>
+  <div class="legend">${['bad', 'warn', 'pass', 'part', 'info'].map(k => {
+    let n = c.filter(t => t.status === k).length;
+    return n ? `<span><i class="${k}"></i>${statusName[k]} ${n}</span>` : '';
+  }).join('')}</div></div></section>
+  <div class="grid"><div class="stack"><section class="panel" id="tasklist">${tasks()}</section>
+  <div class="bottom-note">${i('Info', 16)}<p>${R.total === D.length ? R.total === 0 ? '文件内没有可检查的记录。' : allIssues.filter(x => x.id === 'EG-05').length > 1 ? '同一条规则同时命中阻断和警告时，顶部按最高级别统计，待办分开处理。' : '本次仅检查单个文件。检查记录列出了每条规则的覆盖范围。' : '仅 ' + D.length + ' / ' + R.total + ' 行可做缺标定位。请在检查记录中核对每条规则的覆盖行数。'}</p></div></div>
+  <div class="aside"><section class="panel pad stack"><div class="row between"><h2>标签完整性</h2>${tag('EG-05')}</div>
+  ${gaps.length ? `<div class="row between"><div><span class="muted sm">缺标步骤</span><h1>${len(gaps)} <small>步</small></h1></div><div><span class="muted sm">涉及证明</span><h1>${gaps.length} <small>份</small></h1></div><div><span class="muted sm">缺标分组</span><h1>${patterns.size} <small>组</small></h1></div></div>${btn('summary', '按缺标规律查看 ' + i('ArrowRight'), 'btn primary')}` : `<p>${D.length ? '可检查范围内未发现空标签。' : '缺少可对齐的步骤和标签。'}</p>${btn('coverage', '查看检查范围', 'txtbtn')}`}</section>
+  <section class="panel pad stack"><div class="row between"><h2>来源与正误分布</h2>${btn('source', i('ArrowUpRight', 18), 'tool ghost', '查看来源分析')}</div>${keybar()}
+  ${origins.map(({
+    dataset,
+    source,
+    a,
+    b,
+    u
+  }) => `<div class="source-line"><span title="${esc(dataset + ' · ' + source)}">${esc(source)}</span>${bars(a, b, u)}<span class="mono">${a} / ${b} / ${u}</span></div>`).join('')}
+  <p class="rule">${origins.length ? '按 proof_label 汇总，不核对整份与逐步标签是否一致。' : '暂无可统计的来源。'}${R.origins.length > 3 ? ' 当前只展示前 3 组。' : ''}</p></section></div></div>${footer()}</main>`;
+}
+function source() {
+  return `<main class="container">${crumbs('来源分析')}${heading('来源与正误分布', reportLabel(), btn('return', i('ArrowLeft') + '返回总览', 'btn hideNarrow'))}
+<div class="grid"><section class="panel pad stack">${keybar()}<div class="sourceTable"><table><thead><tr><th>数据集</th><th>作答来源</th><th>正确</th><th>错误</th><th>未知</th><th>正误分布</th></tr></thead><tbody>${R.origins.map(({
+    dataset,
+    source,
+    a,
+    b,
+    u
+  }) => `<tr><td>${esc(dataset)}</td><td>${esc(source)}</td><td>${a}</td><td>${b}</td><td>${u}</td><td>${bars(a, b, u)}${!u && (!a || !b) ? '<small class="muted">' + (b ? '全为错解' : '全为正解') + '</small>' : ''}</td></tr>`).join('')}</tbody></table></div>
+<p class="muted">按提交的整份标签汇总，不检查其与逐步标签是否一致。共纳入 ${R.metaCount} / ${R.total} 行。未解析或缺数据集、作答来源的行不计入。未去重。</p></section><section class="panel pad stack"><h2>如何解读</h2><p>整份证明只认 <code>proof_label</code>。<code>correct_complete</code> 计正确，<code>incorrect</code> 计错误，其余计未知。</p><div class="help">逐步标签缺失与整份证明的正误分开统计。来源分布失衡只能提示风险，无法据此判定模型使用了捷径。</div><p class="muted">某来源没有正确证明时，无法单独计算它的正确证明通过率。</p></section></div>${footer()}</main>`;
+}
+function coverage() {
+  const list = checks();
+  popup('检查记录', `<div class="help">${reportLabel()}<br><span class="mono">${report.report_id} · ${esc(new Date(report.generated_at).toLocaleString('zh-CN'))}</span><br>${R.total} 条非空记录 · 每项按可读取的字段单独检查</div>
+  <div>${list.map(t => `<div class="row between metric"><div><b>${t.id}　${t.name}</b><div class="muted sm">${t.id === 'EG-01' && !R.total ? '文件为空' : t.count ? '已查 ' + t.count + ' / ' + R.total + ' 行' + (t.hits ? ' · 命中 ' + t.hits + ' 项' : '') : t.id < 'EG-06' ? '无可用记录' : '本版未实现'}</div></div>${tag(statusName[t.status], t.status)}</div>`).join('')}</div><p class="help">只检查本文件。尚未核对历史划分、翻译和近似重复。也不检查 UID 唯一性、数学正确性或标注者身份。</p><p class="muted sm">数据版本依据　${esc(report.version_source)}<br>文件 SHA-256　${report.sha256 || (report.demo ? '内置数据无文件指纹' : '浏览器未提供摘要能力')}</p>`, btn('results', i('Download') + '导出结果') + btn('dismiss', '完成', 'btn primary'));
+}
+function openIssue(k) {
+  let x = allIssues[k];
+  if (!x) return;
+  if (x.id === 'EG-05') {
+    go('review', true);
+    if (allIssues.filter(t => t.id === x.id).length > 1) {
+      st.mode = x.level;
+      changeFilter();
+      render();
+    }
+    return;
+  }
+  popup(x.title, `<div class="row">${tag(statusName[x.level], x.level)}<b>${x.id}　${x.val}</b></div><div class="help">${x.id === 'EG-04' ? '先确认题组编号是否填错，再核对历史划分和训练记录，由负责人决定归属。本版不能跨批次检查。重新划分无法撤销已有训练。' : '请按原文件行号核对记录。补全或修正后，再次导入检查。'}</div><div>${x.hits.slice(0, 100).map(m => `<div class="basketRow"><b>${m.entries ? '题组冲突' : '第 ' + (m.lines[0] || '—') + ' 行'}　${esc(m.uid || '')}</b><p>${esc(m.message)}</p>${(m.entries || []).map(t => `<div class="mono">第 ${t.line} 行 · ${esc(t.uid || '无 UID')} · ${t.split}</div>`).join('')}</div>`).join('')}${x.hits.length > 100 ? '只展示前 100 项，请导出完整结果。' : ''}</div>`, btn('results', '导出结果') + btn('dismiss', '知道了', 'btn primary'));
+}
+
+// Local file import, exports and navigation history.
+function download(text, name, type = 'application/json') {
+  const url = URL.createObjectURL(new Blob([text], {
+      type: type + ';charset=utf-8'
+    })),
+    a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+function saveJSON(v, t) {
+  const vname = (report.data_version || 'unversioned').replace(/[^\p{Letter}\p{Number}._-]/gu, '-').slice(0, 55);
+  download(JSON.stringify(v, null, 2), 'EvalGuard-' + vname + '-' + report.report_id + '-' + t + '.json');
+}
+function exportResults() {
+  saveJSON({
+    ...report,
+    nonempty_lines: R.total,
+    decision: allIssues.some(x => x.level === 'bad') ? '需要修复，暂不能入库' : '检查未完成，暂缓入库',
+    checks: checks(),
+    issues: R.issues,
+    distribution: R.origins,
+    distribution_rows: R.metaCount,
+    limitations: ['只检查单个文件，未执行跨批次、翻译关联和近似重复检查', '未核对数学正确性、UID 唯一性、来源真实性或整份与逐步标签的一致性']
+  }, 'results');
+  if (layer.open) {
+    if (!$('exportstate')) layer.querySelector('.dialog-body').insertAdjacentHTML('afterbegin', '<p class="teal" role="status" id="exportstate"></p>');
+    $('exportstate').textContent = '已请求下载检查结果，请确认文件已保存。';
+    layer.querySelector('.dialog-body').scrollTop = 0;
+  } else notify('已请求下载检查结果 JSON，请核对保存位置。');
+}
+function importUI() {
+  if (dirty && Object.keys(basket).length) {
+    popup('切换前请先保存反馈', `<div class="help alert">当前报告　${reportLabel()}<br>有 ${Object.keys(basket).length} 份反馈尚未确认保存。导入新报告后，旧反馈将被清空，即使文件名或 UID 相同。</div><p>取消或关闭这个窗口会保留当前报告。只有在下一次检查完成后，反馈篮才会重置。</p>`, btn('dismiss', '取消') + btn('proceed', '继续换文件') + btn('basket', '前往导出', 'btn primary'));
+    return;
+  }
+  filePicker();
+}
+function filePicker() {
+  popup('导入本地 JSONL', `<div class="help">${i('LockKeyhole', 15)}　只在本机读取，不上传、不改写原文件。<br>本次生成独立报告，刷新后需重新导入。</div>
+  <label class="drop" id="drop"><span class="upicon">${i('FolderOpen', 27)}</span><strong id="chosen">选择文件或拖到这里</strong><span class="muted sm">UTF-8 · 每行一份证明 · 最大 64 MiB</span><input id="file" type="file" accept=".jsonl,.ndjson,.txt,application/x-ndjson" aria-label="选择 JSONL 文件"></label>
+  <label class="stack edit">数据版本（选填）<input type="text" maxlength="100" placeholder="留空时读取文件内的 data_version" id="version"></label>
+  <div class="row between wrap">${btn('example', i('Download', 14) + '下载三条模拟样例', 'txtbtn')}${btn('sample', '直接试用三条样例 ' + i('ArrowRight', 14), 'txtbtn')}</div>
+  <div class="practice"><strong>合成案例</strong><div class="row wrap">${btn('demo', '初检样例 · 16 份', 'btn soft')}${btn('fixed', '复检样例 · 16 份', 'btn soft')}</div></div>
+  <details><summary>输入规范与检查范围</summary><p class="muted">每行应有以下非空字符串。<br><code>${fields.join('、')}</code></p><p>另需等长数组 steps（非空文本）与 gold（数字 1、0、-1 或 null）。split 取 train、dev 或 test。空白行忽略，保留原行号。</p><p>以 problem_group_id 为划分单位。label_source 为空或 not_recorded_in_delivery 时阻断。缺标在训练集警告，在开发集和测试集阻断。仅对齐的步骤与合法划分可做缺标复核。跨批次检查需另行完成。</p></details>
+  <div id="error" role="alert"></div>${dirty ? '<b class="warn">检查完成后将清空尚未确认保存的反馈。</b>' : ''}`, btn('dismiss', '取消') + btn('run', i('ScanLine') + '开始检查', 'btn primary', '', true));
+  let drop = $('drop'),
+    input = $('file');
+  input.onchange = () => {
+    let f = input.files[0];
+    $('chosen').textContent = f ? f.name : '选择文件或拖到这里';
+    $('error').textContent = f && f.size > 64 * 1024 * 1024 ? '文件超过 64 MiB，请换用较小的完整批次。拆分会遗漏跨文件冲突。' : '';
+    layer.querySelector('[data-cmd=run]').disabled = !f || f.size > 64 * 1024 * 1024;
+  };
+  drop.ondragover = e => {
+    e.preventDefault();
+    drop.classList.add('over');
+  };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    if (e.dataTransfer.files.length !== 1) {
+      input.value = '';
+      input.onchange();
+      $('error').textContent = '每次只支持一个完整文件。';
+      return;
+    }
+    try {
+      input.files = e.dataTransfer.files;
+      input.onchange();
+    } catch {
+      $('error').textContent = '无法拖入，请点击选择文件。';
+    }
+  };
+}
+async function runImport(mode) {
+  const f = $('file')?.files[0],
+    input = $('version'),
+    version = mode === 'run' ? input.value.trim() : '',
+    section = layer.querySelector('.dialog-wrap');
+  if (mode === 'run' && (!f || f.size > 64 * 1024 * 1024)) return;
+  let button = section.querySelector('[data-cmd=' + mode + ']'),
+    previous = button.innerHTML;
+  button.innerHTML = '检查中…';
+  section.querySelectorAll('button:not([data-cmd=dismiss]),input').forEach(x => x.disabled = true);
+  $('error').textContent = '';
+  try {
+    const buffer = mode === 'run' ? await f.arrayBuffer() : new TextEncoder().encode(mode === 'sample' ? specimen() : mode === 'fixed' ? fixedData() : demoData());
+    let hash = null;
+    if (crypto.subtle) try {
+      hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buffer))].map(n => n.toString(16).padStart(2, '0')).join('');
+    } catch {}
+    const raw = new TextDecoder('utf-8', {
+      fatal: true
+    }).decode(buffer);
+    if (!layer.open || !section.isConnected) return;
+    activate(raw, mode === 'run' ? f.name : mode === 'sample' ? 'sample.jsonl' : mode === 'fixed' ? 'rechecked.jsonl' : 'inspection.jsonl', version, mode !== 'run', hash);
+  } catch (e) {
+    if (!layer.open || !section.isConnected) return;
+    section.querySelectorAll('button,input').forEach(x => x.disabled = false);
+    button.innerHTML = previous;
+    if (!f || f.size > 64 * 1024 * 1024) section.querySelector('[data-cmd=run]').disabled = true;
+    $('error').textContent = e.message.startsWith('手填版本') ? e.message : '读取失败，请检查文件权限和 UTF-8 编码。当前报告和反馈已保留。';
+    $('error').scrollIntoView({
+      block: 'nearest'
+    });
+  }
+}
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => e.preventDefault());
+function historySet(push = false) {
+  const q = new URLSearchParams();
+  if (report.demo && runs === 1) {
+    for (let k of Object.keys(defaultState)) if (k !== 'q' && st[k] !== defaultState[k]) q.set(k, st[k]);
+  } else q.set('local', '1');
+  try {
+    history[push ? 'pushState' : 'replaceState']({
+      id: report.report_id,
+      view: {
+        ...st,
+        q: ''
+      }
+    }, '', '#' + q.toString());
+  } catch {}
+}
+function readHash() {
+  const h = history.state;
+  if (h && h.id === report.report_id && h.view) {
+    st = {
+      ...h.view,
+      q: st.q
+    };
+  } else if (runs === 1 && !h) {
+    const a = new URLSearchParams(location.hash.slice(1)),
+      valid = (k, v) => v.includes(a.get(k)) ? a.get(k) : defaultState[k];
+    st = {
+      ...defaultState,
+      page: valid('page', ['review', 'source']),
+      mode: valid('mode', ['after', 'run', 'not', 'warn', 'bad', 'group']),
+      uid: byId(a.get('uid'))?.uid || '',
+      step: parseInt(a.get('step'), 10) || 1,
+      sort: valid('sort', ['up']),
+      all: a.get('all') === 'true',
+      group: byId(a.get('group'))?.uid || ''
+    };
+    if (a.has('local')) notify('刷新后已返回内置演示。请重新导入本地文件。');
+  } else st = {
+    ...defaultState
+  };
+  if (layer.open) layer.close();
+  wide = false;
+  render();
+  if (st.page === 'home') scrollTo(0, mainY);
+}
+
+// Proof list, evidence, step-level navigation and responsive detail panel.
+const modeNames = {
+  all: '全部',
+  after: '首错之后',
+  run: '缺到末尾',
+  not: '未反馈',
+  warn: '仅训练集警告',
+  bad: '仅开发 / 测试集阻断',
+  group: '当前缺标组'
+};
+const matchName = (p, q) => p.name.toUpperCase().includes(q) || p.name.toUpperCase().replaceAll('-', '').includes(q);
+function querylist() {
+  const q = st.q.trim().toUpperCase(),
+    m = st.mode;
+  return (q ? D : gaps).filter(p => (!q || matchName(p, q)) && (m === 'after' ? p.after : m === 'run' ? p.untilEnd : m === 'not' ? p.gaps.length && !basket[p.uid] : m === 'group' ? p.pattern === byId(st.group)?.pattern : m === 'bad' ? p.gaps.length && p.split !== 'train' : m === 'warn' ? p.gaps.length && p.split === 'train' : true)).sort((a, b) => (b.gaps.length - a.gaps.length) * (st.sort === 'down' ? 1 : -1) || a.line - b.line);
+}
+function review() {
+  if (!D.length) return `<main class="container">${crumbs('标签复核')}<div class="panel">${zero('没有可复核的步骤', '请先修正文件格式、划分或步骤与标签的对应关系。', btn('return', '查看待办', 'btn primary'), 'FileWarning')}</div></main>`;
+  return `<main class="review container">${crumbs('标签复核')}
+ <div class="row between heading"><div class="stack" style="gap:5px"><div class="row"><h1>${gaps.length ? '部分步骤没有标签' : '逐步标签复核'}</h1>${tag('EG-05')}</div>
+ <span class="meta">${gaps.length} 份证明 · ${len(gaps)} 步缺标 · ${patterns.size} 组</span></div>
+ <div class="row">${btn('return', i('ArrowLeft') + '返回总览', 'btn hideNarrow')}${gaps.length ? btn('summary', i('Layers') + '缺标分组', 'btn') : btn('coverage', '检查记录')}</div></div>
+ <div class="panel work"><aside class="rail"><div class="railTop"><label class="search row">${i('Search', 16)}<input type="search" id="query" maxlength="160" aria-label="搜索证明 UID" placeholder="搜索本批次 UID" value="${esc(st.q)}"></label>
+ <div class="filters" id="filters">${filterchips()}</div><div class="row between muted sm"><span aria-live="polite" id="match"></span><span class="row">${btn('reset', '清除筛选', 'txtbtn')}${btn('sort', i('ArrowUpDown', 14) + ' 缺标' + (st.sort === 'down' ? '↓' : '↑'), 'txtbtn', '按缺标数排序')}</span></div></div>
+ <div id="list" class="scroll"></div></aside><section class="detail" id="detail" aria-label="证明详情"></section></div></main>`;
+}
+const filterchips = () => ['all', 'after', 'run', 'not'].map(v => btn('mode:' + v, modeNames[v], 'chip ' + (st.mode === v ? 'active' : ''))).join('') + (['group', 'bad', 'warn'].includes(st.mode) ? btn('reset', esc(st.mode === 'group' ? byId(st.group)?.shape || '当前组' : modeNames[st.mode]) + ' ×', 'chip active') : '');
+function position(p) {
+  if (!p.gaps.length && !p.invalid.length && !p.err) return '已标部分未见错误';
+  if (p.known) return '首错在第 ' + p.err + ' 步';
+  if (p.err) return '第 ' + p.err + ' 步标记为错误，之前有缺失或非法值';
+  if (p.invalid.length) return '含非法标签';
+  if (p.gaps.length === p.steps.length) return '全部步骤未标';
+  return '已标部分未见错误';
+}
+function fillRail() {
+  const list = querylist(),
+    q = st.q.trim().toUpperCase(),
+    hit = q && D.find(p => matchName(p, q));
+  $('match').textContent = list.length + ' / ' + (q ? D.length : gaps.length) + ' 份证明';
+  $('filters').innerHTML = filterchips();
+  $('list').innerHTML = list.length ? list.map(p => btn('open:' + p.uid, `<span class="row between"><span class="row mono">${esc(display(p))}${basket[p.uid] ? i('ClipboardCheck', 14) : ''}</span><span class="badge">${p.gaps.length ? p.gaps.length + ' 步缺标' : p.invalid.length ? '标签非法' : '无空标签'}</span></span><small class="muted">${position(p)}${p.gaps.length ? ' · ' + (p.spans.length > 1 ? '分段缺标' : p.untilEnd ? '第 ' + p.gaps[0] + ' 步起缺标' : p.shape) : ''}</small>`, 'proofItem ' + (st.uid === p.uid ? 'current' : ''))).join('') : zero(hit ? '当前筛选隐藏了结果' : !q && !gaps.length ? '没有缺标证明' : '没有匹配的证明', hit ? '已在本批次可复核记录中找到。' : q ? '请核对 UID 和结构检查记录。' : '可搜索本批次 UID，或清除筛选。', btn(hit ? 'mode:all' : 'reset', hit ? '在全部证明中查看' : '清除筛选', 'btn soft'), 'Search');
+  $('list').scrollTop = railY;
+}
+function evidence(p) {
+  const all = patterns.get(p.pattern) || [p],
+    bad = all.filter(x => x.after).length,
+    clear = all.filter(x => !x.err && !x.invalid.length && x.gaps.length < x.steps.length).length;
+  if (all.length === 1) return '这份证明' + p.shape + '。同一数据集和划分中未找到其他同组证明，请核对原始标注和导出记录。';
+  return '同一数据集、同一划分中，' + all.length + ' 份' + p.shape + '。' + bad + ' 份在已知首错后缺标，' + clear + ' 份已标部分未见错误。' + (all.length > bad + clear ? '另有 ' + (all.length - bad - clear) + ' 份证据不足。' : '') + '缺标规律相似，原因仍需核实。';
+}
+function summary() {
+  popup('按缺标规律分组', `<div class="help">${gaps.length} 份证明 · ${len(gaps)} 步缺标。按数据集、划分和缺标形态分组。连续缺到末尾时按起始步分组，分段缺标合并展示。</div><div>${[...patterns.values()].map(a => `<div class="basketRow stack"><div class="row between wrap"><b>${esc(a[0].shape)}</b>${tag(a.length + ' 份 · ' + len(a) + ' 步', a[0].split === 'train' ? 'warn' : 'bad')}</div><div class="muted sm">${esc(a[0].dataset || '数据集未记录')} · ${splitText(a[0].split)}</div><p>${esc(evidence(a[0]))}</p><div class="row wrap">${btn('group:' + a[0].uid, '查看本组', 'btn')}${btn('ask:' + a[0].uid, '反馈本组 ' + i('ArrowRight', 14), 'btn primary')}</div></div>`).join('')}</div>`);
+}
+const labeltxt = v => v === null ? '缺标' : v === -1 ? '−1 · 错误' : v === 1 ? '1 · 推进' : v === 0 ? '0 · 无推进' : '非法值';
+const findRange = (p, n) => p.spans.find(r => r[0] <= n && r[1] >= n);
+function detail() {
+  let list = querylist(),
+    p = byId(st.uid),
+    at = list.indexOf(p);
+  if (!p || at < 0) return zero('选择一份证明', '从左侧列表选择证明，查看缺标步骤及前后文。', '', 'ScanSearch');
+  const current = st.step,
+    block = findRange(p, current),
+    marked = basket[p.uid],
+    n = p.steps.length,
+    g = p.gaps.length,
+    idx = p.gaps.indexOf(current);
+  let band = p.steps.map((s, j) => btn('step:' + (j + 1), '', 'stepMark v' + s.label + (j + 1 === current ? ' active' : ''), '第 ' + (j + 1) + ' 步，' + labeltxt(s.label))).join('');
+  const next = p.gaps.find(v => v > current) ?? p.gaps[0];
+  return `<div class="row between detailBar">
+<div class="row">${btn('backlist', i('ChevronLeft', 18), 'tool ghost onlyNarrow', '返回证明列表')}<h2 title="${esc(display(p))}">${esc(display(p))}</h2>${tag(marked ? '已加入反馈' : g ? g + ' 步缺标' : p.invalid.length ? '标签非法' : '标签完整', marked ? 'info' : p.invalid.length ? 'bad' : !g ? 'pass' : p.split === 'train' ? 'warn' : 'bad')}</div>
+<div class="row">${tool('prev', 'ChevronLeft', '上一份证明', at === 0)}<span class="sm muted">${at + 1} / ${list.length}</span>${tool('next', 'ChevronRight', '下一份证明', at === list.length - 1)}${Object.keys(basket).length ? btn('basket', i('Inbox', 16) + ' ' + Object.keys(basket).length, 'btn quickBasket', '查看反馈篮，' + Object.keys(basket).length + ' 份') : ''}${tool('wide', wide ? 'Minimize2' : 'Maximize2', wide ? '退出全屏' : '全屏查看', false, 'wideBtn')}${tool('closeDetail', 'X', '关闭详情', false, 'ghost hideNarrow')}</div></div>
+<div id="proofbody" class="detailBody stack scroll">
+<div class="row statusline wrap"><span>第 ${p.line} 行 · ${splitText(p.split)} · ${esc(p.source || '来源缺失')}</span><span>已标 ${n - g - p.invalid.length} 步 · 缺标 ${g} 步${p.invalid.length ? ' · 非法 ' + p.invalid.length + ' 步' : ''}</span>${tag(position(p), p.err ? 'bad' : 'info')}</div>
+<div class="q"><small>${esc(p.dataset || '未记录数据集')}　·　题目</small>${esc(p.question || '题目缺失')}</div>
+<div class="sm muted">整份记录的标签来源　${esc(p.origin)}　·　未提供逐步来源${g ? "，缺标原因待确认" : ""}</div>
+
+<div><div class="row between wrap"><h3>步骤分布 <span class="muted sm">　共 ${n} 步</span></h3><div class="row statusline">${[[1, '推进'], [0, '无推进'], [-1, '错误'], [null, '缺标']].map(([v, t]) => `<span><i class="key v${v}"></i>${t}</span>`).join('')}</div></div>
+<div class="stepBand">${band}</div><div class="row between"><span class="sm muted">第 ${current} 步 · ${idx >= 0 ? '缺标 ' + (idx + 1) + ' / ' + g : p.invalid.includes(current) ? '非法值' : '已标注'}</span>${g ? btn('step:' + next, (next > current ? '下一个空标签' : '回到首个空标签') + i('ArrowRight', 14), 'txtbtn') : ''}</div></div>
+<div class="row between"><h3>${st.all ? '全部步骤' : '步骤上下文'}</h3>${btn('allsteps', st.all ? '只看上下文' : '展开全部 ' + n + ' 步', 'txtbtn')}</div>
+<div class="steps">${p.steps.map((s, j) => !st.all && Math.abs(j + 1 - current) > 1 ? '' : btn('step:' + (j + 1), `<span class="num">${String(j + 1).padStart(2, '0')}</span><span>${esc(s.text)}</span>${tag(labeltxt(s.label), s.label === null ? 'warn' : s.label === -1 || s.label === 'invalid' ? 'bad' : s.label === 1 ? 'pass' : 'info')}`, 'step' + (j + 1 === current ? ' current' : '') + (s.label === null ? ' missing' : ''), '查看第 ' + (j + 1) + ' 步')).join('')}</div>
+${block ? `<div class="help alert">${esc(evidence(p))}</div>` : ''}</div>
+<div class="row between dock"><div class="grow"><h3>${!g ? p.invalid.length ? '标签非法' : '标签完整' : marked ? '已加入反馈篮' : '请交付人核对'}</h3><p>${!g ? p.invalid.length ? '请核对标为非法值的步骤。' : '本证明没有缺标步骤。' : marked ? esc(marked.reason) + ' · 待复查' : '第 ' + p.range + ' 步 · 共 ' + g + ' 步'}</p></div>
+${g ? btn('feedback', i(marked ? 'ClipboardCheck' : 'Plus') + (marked ? '修改反馈' : '加入反馈篮'), 'btn primary') : btn('backlist', '返回列表', 'btn')}</div>`;
+}
+function pane(reset = true) {
+  let list = querylist();
+  if (!small.matches && !list.some(p => p.uid === st.uid)) {
+    st.uid = list[0]?.uid || '';
+    st.step = list[0]?.gaps[0] || 1;
+    st.all = false;
+  }
+  let p = byId(st.uid);
+  if (p) st.step = Math.max(1, Math.min(p.steps.length, st.step || 1));
+  if (!list.some(v => v.uid === st.uid)) st.uid = '';
+  if (!st.uid) wide = false;
+  for (const x of document.querySelectorAll('header,.heading,.rail')) x.inert = !!st.uid && (small.matches || wide);
+  document.body.classList.toggle('inspect', !!st.uid);
+  document.body.classList.toggle('wide', wide && !small.matches);
+  const old = $('proofbody')?.scrollTop || 0;
+  fillRail();
+  $('detail').innerHTML = detail();
+  const mark = document.querySelector('.stepBand .active');
+  if (mark) {
+    const strip = mark.parentElement;
+    strip.scrollLeft = mark.getBoundingClientRect().left - strip.getBoundingClientRect().left - strip.clientWidth / 2;
+  }
+  if (!reset && $('proofbody')) $('proofbody').scrollTop = old;
+}
+function render() {
+  document.body.className = '';
+  root.innerHTML = header() + (st.page === 'home' ? home() : st.page === 'source' ? source() : review());
+  if ($('rail')) $('rail').scrollTop = railY;
+  if ($('detail')) pane();
+}
+function go(page, reset = false) {
+  if (st.page === 'review' && page !== 'review' && small.matches) st.uid = '';
+  if (st.page === 'home' && page !== 'home') mainY = scrollY;
+  wide = false;
+  if (reset) {
+    st = {
+      ...defaultState
+    };
+    railY = 0;
+    queueTab = 'all';
+  }
+  st.page = page;
+  render();
+  historySet(true);
+  scrollTo(0, page === 'home' && !reset ? mainY : 0);
+}
+function changeFilter() {
+  st.uid = '';
+  st.step = 1;
+  st.all = false;
+  railY = 0;
+  pane();
+  historySet();
+}
+function notify(t) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = t;
+  $('toast').className = 'show';
+  toastTimer = setTimeout(() => $('toast').className = '', 2800);
+}
+
+// Feedback scope, grouped export and explicit download acknowledgement.
+function popup(title, body, actions = '') {
+  if (!layer.open) lastFocus = document.activeElement;
+  layer.innerHTML = `<section class="dialog-wrap"><div class="head"><h2 id="d-title">${title}</h2>${tool('dismiss', 'X', '关闭弹窗', false, 'ghost')}</div><div class="dialog-body">${body}</div>${actions ? '<div class="dock">' + actions + '</div>' : ''}</section>`;
+  if (!layer.open) layer.showModal();
+  layer.querySelector('.dialog-body').scrollTop = 0;
+}
+layer.addEventListener('close', () => {
+  if (lastFocus?.isConnected) lastFocus.focus({
+    preventScroll: true
+  });else if ($('detail') && st.uid) $('detail').querySelector('[data-cmd=feedback]')?.focus({
+    preventScroll: true
+  });
+});
+const reasons = {
+  '待交付人确认': '核对原标注及导出记录，确认缺失原因。',
+  '漏标': '补齐标签后重新检查。',
+  '导出丢失': '核对原标注，修正导出方式后重新检查。',
+  '故意不标': '在交付说明中注明原因和适用范围。',
+  '切步有误': '修正步骤划分并校对标签。'
+};
+function feedback(target, whole = false) {
+  const p = byId(target || st.uid);
+  if (!p?.gaps.length) return;
+  const old = basket[p.uid],
+    peers = patterns.get(p.pattern),
+    available = a => a.filter(x => !basket[x.uid]);
+  const local = available(querylist().filter(x => x.pattern === p.pattern)),
+    group = available(peers);
+  if (whole && !group.length) {
+    basketUI();
+    return;
+  }
+  // A saved annotation can only be edited alone. Batch actions skip saved rows.
+  const options = whole
+    ? [['group', '整组未反馈证明', group]]
+    : [['single', '只反馈当前证明', [p]]];
+  if (!whole && !old) {
+    if (local.length > 1) options.push(['local', '当前筛选内的同组证明', local]);
+    if (group.length > local.length) options.push(['group', '扩大至全部同组证明', group]);
+  }
+  formInfo = {
+    p,
+    options,
+    whole
+  };
+  popup(whole ? '反馈本组' : old ? '修改反馈' : '加入反馈篮', `<div class="help"><b>${esc(p.dataset || '未记录数据集')} · ${splitText(p.split)} · EG-05</b><br>${esc(evidence(p))}</div>
+  <div><b>反馈范围</b><div class="muted sm">${whole ? '来自缺标分组，不受列表筛选限制。' : old ? '仅修改这份证明。批量补发请回总览，选择「按缺标规律查看」下的「反馈本组」。' : '当前筛选　' + esc(modeNames[st.mode]) + (st.q ? ' · UID 含 ' + esc(st.q) : '') + '。仅纳入同组记录。'}已反馈的其他记录不会被覆盖。</div>
+  <div class="choices">${options.map(([v, t, a], j) => `<label class="row"><input type="radio" name="scope" value="${v}" ${!j ? 'checked' : ''}>${t}<strong>${a.length} 份</strong></label>`).join('')}</div></div>
+  <div><div id="preview" class="preview"></div></div>
+  <div id="reasonPart"><span class="label">仅在有证据时填写已确认的原因</span><div class="radioSet">${Object.keys(reasons).map(r => `<label><input name="reason" type="radio" value="${r}" ${(old?.reason || '待交付人确认') === r ? 'checked' : ''}>${r}</label>`).join('')}</div></div>
+  <div><label class="label" for="note" id="noteLabel">给交付人的核对说明（可选）</label><textarea rows="2" maxlength="500" id="note" placeholder="请核对原标注、标注时间及导出版本。">${esc(whole ? '' : old?.note || '')}</textarea><div id="error" role="alert"></div></div>`, btn('dismiss', '取消') + btn('save', '加入反馈篮', 'btn primary'));
+  layer.querySelectorAll('input[name=scope]').forEach(t => t.onchange = () => {
+    $('note').dataset['draft' + formInfo.last] = $('note').value;
+    updateScope();
+  });
+  updateScope();
+}
+function selectedScope() {
+  return formInfo.options.find(a => a[0] === layer.querySelector('[name=scope]:checked').value);
+}
+function updateScope() {
+  const [v, t, a] = selectedScope(),
+    multi = v !== 'single';
+  $('preview').innerHTML = `<b>${a.length} 份 · ${len(a)} 步</b>${multi ? '　统一发起核对，原因均待确认。' : ''}<div class="roster">${a.map(x => `<div>${esc(display(x))}　·　第 ${x.range} 步　·　行 ${x.line}</div>`).join('')}</div>`;
+  $('reasonPart').hidden = multi;
+  $('noteLabel').textContent = multi ? '本组共用的核对说明（可选，不继承单份备注）' : '给交付人的说明（故意不标时必填）';
+  if (formInfo.last) $('note').value = $('note').dataset['draft' + v] ?? (multi ? '' : basket[formInfo.p.uid]?.note || '');
+  formInfo.last = v;
+  layer.querySelector('[data-cmd=save]').textContent = '确认反馈 ' + a.length + ' 份';
+  $('error').textContent = '';
+}
+function save() {
+  const [scope,, group] = selectedScope(),
+    reason = scope === 'single' ? layer.querySelector('input[name=reason]:checked').value : '待交付人确认',
+    note = $('note').value.trim();
+  if (reason === '故意不标' && !note) {
+    $('error').textContent = '请写明故意不标的原因。';
+    $('note').focus();
+    return;
+  }
+  for (let p of group) basket[p.uid] = {
+    key: p.uid,
+    reason,
+    note
+  };
+  downloadRequested = false;
+  dirty = true;
+  layer.close();
+  sync();
+  notify('已记录 ' + group.length + ' 份反馈，请从反馈篮导出。');
+}
+function sync() {
+  $('count').textContent = Object.keys(basket).length;
+  if ($('detail')) {
+    if (small.matches && st.mode === 'not' && basket[st.uid]) st.uid = '';
+    pane(false);
+    historySet();
+  }
+}
+function payload() {
+  const map = new Map();
+  for (let {
+    key,
+    reason,
+    note
+  } of Object.values(basket)) {
+    const p = byId(key),
+      g = JSON.stringify([p.pattern, reason, note]);
+    if (!map.has(g)) map.set(g, {
+      report_id: report.report_id,
+      data_version: report.data_version,
+      rule_id: 'EG-05',
+      generated_at: report.generated_at,
+      dataset: p.dataset,
+      split: p.split,
+      pattern: p.shape,
+      reason,
+      note,
+      action: reasons[reason],
+      status: '待复查',
+      items: []
+    });
+    map.get(g).items.push({
+      uid: p.name || null,
+      line: p.line,
+      problem_group_id: p.group || null,
+      ranges: p.spans,
+      count: p.gaps.length
+    });
+  }
+  const groups = [...map.values()];
+  return {
+    ...report,
+    exported_at: new Date().toISOString(),
+    total_proofs: Object.keys(basket).length,
+    total_unlabeled_steps: groups.flatMap(g => g.items).reduce((n, x) => n + x.count, 0),
+    groups,
+    next: '修复或补充说明后，请重新导入并核对问题。'
+  };
+}
+function basketUI() {
+  const v = payload();
+  if (!v.groups.length) {
+    popup('反馈篮', zero('还没有反馈', gaps.length ? '按缺标规律发起核对，也可在证明详情中单独反馈。' : '本批没有可加入反馈篮的缺标步骤。', gaps.length ? btn('summary', '查看缺标分组', 'btn primary') : btn('dismiss', '返回报告', 'btn primary'), 'Inbox'));
+    return;
+  }
+  popup('反馈篮 · ' + v.groups.length + ' 组', `<div class="help"><b>${v.total_proofs} 份证明 · ${v.total_unlabeled_steps} 步缺标</b>　${dirty ? downloadRequested ? '待确认保存' : '尚未导出' : '已确认保存'}<br>${reportLabel()}<br><span class="mono">${v.report_id} · EG-05</span></div>
+  <div>${v.groups.map(g => `<div class="basketRow"><div class="row between wrap"><b>${esc(g.pattern)} · ${g.items.length} 份</b>${tag(g.reason)}</div><p class="muted">${esc(g.dataset)} · ${splitText(g.split)}　${g.action}</p><p>${esc(g.note)}</p><div class="roster">${g.items.map(x => `<div class="row between"><span>${esc(x.uid || '无 UID')} · 第 ${rangesText(x.ranges)} 步 · 行 ${x.line}</span>${tool('remove:r' + x.line, 'Trash2', '移除第 ' + x.line + ' 行', false, 'ghost')}</div>`).join('')}</div></div>`).join('')}</div>
+  <p class="muted sm">反馈只在本页暂存。文件包含文件名、标识和备注，不含题目和步骤原文。导出不会发送或修复数据。</p><div id="copymsg" role="status"></div>${downloadRequested && dirty ? '<div class="help row wrap between">请检查下载目录，取消下载时可重新导出。' + btn('saved', '已确认保存', 'btn soft') + '</div>' : ''}`, btn('dismiss', '返回') + btn('copy', i('Copy') + '复制文字') + btn('export', i('Download') + '导出 JSON', 'btn primary'));
+}
+async function copyBasket() {
+  const v = payload(),
+    text = [(v.demo ? '【模拟反馈】' : '【缺标反馈】') + v.file_name + ' · ' + vText() + ' · ' + v.report_id + ' · ' + v.generated_at, '请核对 ' + v.total_proofs + ' 份证明的 ' + v.total_unlabeled_steps + ' 个空标签。', ...v.groups.flatMap(g => [g.rule_id + ' · ' + g.dataset + ' · ' + g.split + ' · ' + g.pattern + ' · ' + g.reason + '。' + g.action + ' ' + g.note, ...g.items.map(x => (x.uid || '无 UID') + ' 行 ' + x.line + ' 第 ' + rangesText(x.ranges) + ' 步')]), v.next].join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    if ($('copymsg')) $('copymsg').textContent = '已复制反馈文字，尚未发送。';
+  } catch {
+    if (!$('copymsg')) return;
+    $('copymsg').innerHTML = '浏览器未授权复制，请手动复制以下内容。<textarea readonly id="manual" rows="4">' + esc(text) + '</textarea>';
+    $('manual').select();
+  }
+  $('copymsg')?.scrollIntoView({
+    block: 'nearest'
+  });
+}
+function exportBasket() {
+  saveJSON(payload(), 'feedback');
+  downloadRequested = true;
+  basketUI();
+  layer.querySelector('[data-cmd=saved]')?.scrollIntoView({
+    block: 'nearest'
+  });
+}
+
+// Event dispatch and demo entry point.
+function openProof(uid, push = true) {
+  const p = byId(uid);
+  if (!p) return;
+  st.uid = uid;
+  st.step = p.gaps[0] || 1;
+  st.all = false;
+  pane();
+  historySet(push);
+  const row = $('list').querySelector('.current');
+  if (!small.matches && row) {
+    row.scrollIntoView({
+      block: 'nearest'
+    });
+    railY = $('list').scrollTop;
+  }
+  if (small.matches) $('detail').querySelector('button')?.focus({
+    preventScroll: true
+  });
+}
+function backList() {
+  let old = st.uid;
+  for (const x of document.querySelectorAll('header,.heading,.rail')) x.inert = false;
+  wide = false;
+  st.uid = '';
+  st.all = false;
+  document.body.classList.remove('inspect', 'wide');
+  fillRail();
+  $('detail').innerHTML = zero('选择一份证明', '从列表中选择要查看的证明。', '', 'ScanSearch');
+  historySet(true);
+  if (old) $('list').querySelector('[data-cmd="open:' + old + '"]')?.focus({
+    preventScroll: true
+  });
+}
+document.addEventListener('click', e => {
+  let el = e.target.closest('[data-cmd]');
+  if (!el || el.disabled) return;
+  const [cmd, arg] = el.dataset.cmd.split(':');
+  if ($('list')) railY = $('list').scrollTop;
+  let ps = querylist(),
+    idx = ps.findIndex(p => p.uid === st.uid);
+  switch (cmd) {
+    case 'return':
+      go('home');
+      break;
+    case 'home':
+      go('home', true);
+      break;
+    case 'review':
+    case 'source':
+      go(cmd);
+      break;
+    case 'tab':
+      queueTab = arg;
+      $('tasklist').innerHTML = tasks();
+      break;
+    case 'issue':
+      openIssue(arg);
+      break;
+    case 'coverage':
+      coverage();
+      break;
+    case 'import':
+      importUI();
+      break;
+    case 'proceed':
+      filePicker();
+      break;
+    case 'run':
+    case 'sample':
+    case 'demo':
+    case 'fixed':
+      runImport(cmd);
+      break;
+    case 'example':
+      download(specimen(), 'EvalGuard-sample.jsonl', 'application/x-ndjson');
+      el.textContent = '已请求下载，请确认保存';
+      break;
+    case 'results':
+      exportResults();
+      break;
+    case 'summary':
+      summary();
+      break;
+    case 'ask':
+      feedback(arg, true);
+      break;
+    case 'group':
+      layer.close();
+      st = {
+        ...defaultState,
+        page: 'review',
+        mode: 'group',
+        group: arg
+      };
+      railY = 0;
+      wide = false;
+      render();
+      historySet(true);
+      scrollTo(0, 0);
+      break;
+    case 'sort':
+      st.sort = st.sort === 'up' ? 'down' : 'up';
+      railY = 0;
+      render();
+      historySet();
+      break;
+    case 'mode':
+      st.mode = arg;
+      changeFilter();
+      break;
+    case 'reset':
+      st.q = '';
+      st.mode = 'all';
+      st.sort = 'down';
+      railY = 0;
+      st.uid = '';
+      st.step = 1;
+      st.all = false;
+      render();
+      historySet();
+      break;
+    case 'open':
+      openProof(arg);
+      break;
+    case 'prev':
+    case 'next':
+      openProof(ps[idx + (cmd === 'prev' ? -1 : 1)]?.uid, false);
+      break;
+    case 'step':
+      st.step = +arg;
+      pane(false);
+      historySet();
+      if (st.all) $('proofbody').querySelector('.step.current')?.scrollIntoView({
+        block: 'nearest'
+      });
+      break;
+    case 'allsteps':
+      st.all = !st.all;
+      pane(false);
+      historySet();
+      $('proofbody').querySelector('.step.current')?.scrollIntoView({
+        block: 'center'
+      });
+      break;
+    case 'wide':
+      wide = !wide;
+      pane(false);
+      break;
+    case 'closeDetail':
+    case 'backlist':
+      backList();
+      break;
+    case 'feedback':
+      feedback();
+      break;
+    case 'save':
+      save();
+      break;
+    case 'basket':
+      basketUI();
+      break;
+    case 'dismiss':
+      layer.close();
+      break;
+    case 'remove':
+      downloadRequested = false;
+      delete basket[arg];
+      dirty = !!Object.keys(basket).length;
+      sync();
+      basketUI();
+      break;
+    case 'copy':
+      copyBasket();
+      break;
+    case 'export':
+      exportBasket();
+      break;
+    case 'saved':
+      if (downloadRequested) {
+        dirty = false;
+        downloadRequested = false;
+        layer.close();
+        notify('保存已确认。仍可在当前报告中修改反馈。');
+      }
+      break;
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'query') {
+    st.q = e.target.value;
+    changeFilter();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !layer.open) {
+    if (wide) {
+      wide = false;
+      pane(false);
+    } else if (st.uid && $('detail')) backList();
+  }
+});
+small.addEventListener('change', () => {
+  if ($('detail')) {
+    wide = false;
+    pane(false);
+  }
+});
+window.addEventListener('beforeunload', e => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+window.addEventListener('popstate', readHash);
+const fixedStart = new URLSearchParams(location.search).get('example') === 'fixed';
+activate(fixedStart ? fixedData() : demoData(), fixedStart ? "rechecked.jsonl" : "inspection.jsonl", "", true, "", true);
+
+})();</script>
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</body></html>
