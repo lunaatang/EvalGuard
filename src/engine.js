@@ -1,4 +1,4 @@
-// EvalGuard v0.2.1 · deterministic checks over one local batch.
+// EvalGuard v0.2.2 · deterministic checks over one local batch.
 const ruleNames = ['JSONL 解析', '必填字段与结构', '逐步标签取值', '同题组跨集合', '部分步骤没有标签', '跨批次比对', '翻译关联', '近似重复'];
 const fields = ['uid', 'problem_id', 'problem_group_id', 'domain', 'dataset', 'source', 'split', 'proof_label', 'label_source', 'statement'];
 const labelsOK = v => v === null || v === 1 || v === 0 || v === -1;
@@ -95,8 +95,9 @@ function scan(raw) {
       ...base,
       steps: missing
     }, r.split === 'train' ? 'warn' : 'bad');
-    // A missing label before the earliest recorded error prevents first-error attribution.
+    // Earlier gaps or invalid values obscure the true first error, but later gaps still qualify.
     const err = r.gold.indexOf(-1) + 1,
+      afterGaps = err > 0 ? missing.filter(step => step > err) : [],
       spans = spansOf(missing),
       first = missing[0],
       untilEnd = spans.length === 1 && spans[0][1] === r.steps.length;
@@ -122,7 +123,8 @@ function scan(raw) {
       invalid,
       gaps: missing,
       err,
-      after: known && !!first,
+      afterGaps,
+      after: afterGaps.length > 0,
       known,
       spans,
       range: rangesText(spans),

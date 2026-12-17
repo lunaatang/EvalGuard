@@ -3,7 +3,7 @@ function openProof(uid, push = true) {
   const p = byId(uid);
   if (!p) return;
   st.uid = uid;
-  st.step = p.gaps[0] || 1;
+  st.step = focusSteps(p)[0] || 1;
   st.all = false;
   pane();
   historySet(push);

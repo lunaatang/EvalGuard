@@ -147,6 +147,17 @@ async function openReview(){
   click('review');
   await waitFor(()=>$('#query') && $('.proofItem'),'复核列表为空');
 }
+function checkStep(n){
+  const target='step:'+n;
+  ensure($('.stepBand .stepMark.active')?.dataset.cmd===target&&$('.steps .step.current')?.dataset.cmd===target,'色带和上下文应同时定位第 '+n+' 步');
+}
+function nextHit(n){
+  // The strip and context also have step:N controls. Exercise the navigation button itself.
+  const next=$('#detail .txtbtn[data-cmd^="step:"]');
+  ensure(shown(next)&&!next.disabled&&next.dataset.cmd==='step:'+n,'命中导航应指向第 '+n+' 步');
+  next.click();
+  checkStep(n);
+}
 async function suiteLayout(width){
   const metrics=[];
   const test=(ok,hint)=>{if(!ok)metrics.push(hint)};
@@ -161,8 +172,11 @@ async function suiteLayout(width){
   await openReview();
   fit('复核');
   test(all('.proofItem').length===8,'应列出 8 份缺标证明');
+  test(cmd('mode:after').textContent.includes('已标错误后的缺标'),'筛选名称不符');
   click('mode:after');await pause();
-  test(all('.proofItem').length===3,'筛选后应为 3 份');
+  fit('已标错误后的缺标');
+  test(all('.proofItem').map(el=>el.dataset.cmd).join()==='open:r1,open:r3,open:r5,open:r8','筛选后应为 4 份');
+  test(/命中\s*11\s*步/.test($('#match').textContent),'应显示命中的 11 步');
   $('.proofItem').click();await pause();
   fit('详情');reachable('feedback');
   click('feedback');await pause();
@@ -216,7 +230,7 @@ async function exportFlow(){
 }
 async function run(){
   for(const width of [1376,1024,768,390,320]){
-    await suite(width+'px 总览、导入、空反馈篮、8→3 筛选、详情及反馈按钮',()=>suiteLayout(width),width);
+    await suite(width+'px 总览、导入、空反馈篮、8→4 筛选、详情及反馈按钮',()=>suiteLayout(width),width);
   }
   await suite('合法 JSONL 含标签 0，仍暂缓入库',async()=>{
     await loadFile('clean.jsonl',clean);
@@ -261,7 +275,56 @@ async function run(){
     const prior=full.groups.find(g=>g.note==='仅限第一份');
     ensure(full.total_proofs===8&&full.total_unlabeled_steps===24&&prior?.items.length===1&&prior.items[0].uid==='GEO-001','批量补发丢失或复制已有备注');
   });
-  await suite('3 / 8 → 一组 9 步，单条备注不扩散，未导出换批提醒',async()=>{
+  await suite('320px 分段缺标定位第 6、7 步，切换筛选后仍导出整份反馈',async()=>{
+    await openReview();click('mode:after');click('open:r8');
+    fit('分段缺标');reachable('feedback');
+    const note=$('#detail .matchNote').innerText;
+    ensure(note.includes('首错未定')&&note.includes('命中 2 步'),'应提示首错未定与命中步数');
+    ensure(all('.stepBand .stepMark.hit').map(el=>el.dataset.cmd).join()==='step:6,step:7','色带只应标记第 6、7 步命中');
+    checkStep(6);nextHit(7);nextHit(6);
+    click('step:2');checkStep(2);
+    ensure($('#detail').innerText.includes('缺标 · 未命中'),'第 2 步可查看，但不属于命中范围');
+    nextHit(6);
+    click('feedback');fit('整份反馈');reachable('save');
+    const preview=$('#preview').innerText;
+    ensure(preview.includes('1 份 · 3 步')&&preview.includes('其中 2 步'),'应区分整份 3 步与命中 2 步');
+    click('save');click('backlist');click('mode:all');
+    ensure(all('.proofItem').length===8&&count()==='1','切换筛选后丢失证明或反馈');
+    click('basket');fit('整份反馈篮');reachable('export');
+    ensure(modal().innerText.includes('其中 2 步')&&modal().innerText.includes('首错未定'),'反馈篮在筛选切换后遗漏命中或首错状态');
+    click('export');
+    const v=JSON.parse(await captured.text()),items=v.groups.flatMap(g=>g.items),item=items[0];
+    ensure(v.total_proofs===1&&v.total_unlabeled_steps===3&&v.total_after_error_steps===2,'整份缺标与筛选命中数混淆');
+    ensure(items.length===1&&item.uid==='GEO-008'&&item.count===3&&JSON.stringify(item.ranges)==='[[2,2],[6,7]]','整份导出应保留第 2、6、7 步');
+    ensure(item.after_error_count===2&&JSON.stringify(item.after_error_ranges)==='[[6,7]]','仅第 6、7 步命中');
+    ensure(item.first_error_known===false&&item.first_recorded_error===4,'首个已标错误无法确定真实首错');
+  },320);
+  await suite('导入混合缺标，已标错误前的缺标和无已标错误的证明不计入命中',async()=>{
+    const steps=['第一步','第二步','第三步','第四步'];
+    await loadFile('positions.jsonl',jsonl(
+      row(1,{steps,gold:[1,null,-1,null]}),
+      row(2,{steps,gold:[1,null,1,null]}),
+      row(3,{steps,gold:[null,null,null,null]})
+    ));
+    await openReview();click('mode:after');
+    ensure(all('.proofItem').length===1&&cmd('open:r1'),'只有第一份存在已标错误后的缺标');
+    checkStep(4);
+    ensure(!$('#detail .txtbtn[data-cmd^="step:"]'),'单个命中时应避免无效的循环跳转');
+    query('sample_0002');
+    ensure(!$('.proofItem')&&text().includes('当前筛选隐藏了结果'),'搜索时错误纳入无已标错误的证明');
+    click('mode:all');checkStep(2);
+  });
+  await suite('从当前筛选扩大到整组，核对 6 份 18 步，其中 9 步命中',async()=>{
+    await openReview();click('mode:after');click('open:r1');click('feedback');
+    $('input[name=scope][value=group]').click();
+    ensure($('#preview').innerText.includes('6 份 · 18 步')&&$('#preview').innerText.includes('其中 9 步'),'扩大范围后预览数量错误');
+    click('save');click('basket');click('export');
+    const v=JSON.parse(await captured.text()),items=v.groups.flatMap(g=>g.items);
+    ensure(v.total_proofs===6&&v.total_unlabeled_steps===18&&v.total_after_error_steps===9,'扩大至整组后统计错误');
+    ensure(items.map(x=>x.uid).sort().join()==='GEO-001,GEO-002,GEO-003,GEO-004,GEO-005,GEO-006','跨组扩大或遗漏同组记录');
+    ensure(items.every(x=>x.count===3&&x.after_error_count===(['GEO-001','GEO-003','GEO-005'].includes(x.uid)?3:0)),'同组未命中证明被错误计入');
+  });
+  await suite('4 份命中 → 同组 3 份 9 步，单条备注不扩散，未导出换批提醒',async()=>{
     await openReview();click('mode:after');click('feedback');
     ensure(modal().innerText.includes('3 份已标部分未见错误'),'未展示反证');
     $('#note').value='私人单条备注';

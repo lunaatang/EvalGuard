@@ -147,6 +147,7 @@ function readHash() {
       all: a.get('all') === 'true',
       group: byId(a.get('group'))?.uid || ''
     };
+    if (st.uid && !a.has('step')) st.step = focusSteps(byId(st.uid))[0] || 1;
     if (a.has('local')) notify('刷新后已返回内置演示。请重新导入本地文件。');
   } else st = {
     ...defaultState

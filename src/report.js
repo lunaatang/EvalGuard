@@ -48,7 +48,7 @@ const len = a => a.reduce((s, p) => s + p.gaps.length, 0);
 const display = p => p.name || '第 ' + p.line + ' 行 · 无 UID';
 const vText = () => report.data_version || (R.versions.length > 1 ? '多版本' : R.versions.length ? '版本不完整' : '版本未提供');
 const reportLabel = () => esc(report.file_name) + ' · ' + esc(vText());
-const footer = () => `<footer class="row between"><span>${i('LockKeyhole', 13)}　仅在本机处理 · 刷新将清除导入内容与反馈</span><span>EvalGuard v0.2.1　/　试运行</span></footer>`;
+const footer = () => `<footer class="row between"><span>${i('LockKeyhole', 13)}　仅在本机处理 · 刷新将清除导入内容与反馈</span><span>EvalGuard v0.2.2　/　试运行</span></footer>`;
 const nRule = j => 'EG-0' + (j + 1);
 function activate(raw, file, declared, demo, hash, initial = false) {
   const r = scan(raw);
@@ -66,7 +66,7 @@ function activate(raw, file, declared, demo, hash, initial = false) {
     versioned_rows: r.versionCount,
     sha256: hash || null,
     generated_at: stamp,
-    tool_version: '0.2.1',
+    tool_version: '0.2.2',
     demo
   };
   R = r;

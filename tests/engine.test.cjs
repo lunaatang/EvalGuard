@@ -163,12 +163,14 @@ test('初检样例含 16 份合成记录，两项阻断规则和一项警告规�
   expectRule(r, 'EG-05', [1,2,3,4,5,6,7,8], 'warn');
 });
 
-test('初检样例 8 份缺标共 24 步，保留两种形态和首错后的子集', () => {
+test('初检 8 份共 24 步缺标，4 份命中 11 步，整份反馈覆盖 12 步', () => {
   const gaps = gapRows(scan(fixture('inspection')));
   assert.equal(gaps.length, 8);
   assert.equal(gaps.reduce((sum, r) => sum + r.gaps.length, 0), 24);
-  assert.deepEqual(gaps.filter(r => r.after).map(r => r.name), ['GEO-001','GEO-003','GEO-005']);
-  assert.equal(gaps.filter(r => r.after).reduce((sum, r) => sum + r.gaps.length, 0), 9);
+  const hits = gaps.filter(r => r.after);
+  assert.deepEqual(hits.map(r => r.name), ['GEO-001','GEO-003','GEO-005','GEO-008']);
+  assert.equal(hits.reduce((sum, r) => sum + r.afterGaps.length, 0), 11);
+  assert.equal(hits.reduce((sum, r) => sum + r.gaps.length, 0), 12);
   assert.equal(new Set(gaps.map(r => r.pattern)).size, 2);
   assert.equal(gaps.filter(r => r.untilEnd && r.gaps[0] === 7).length, 6);
   assert.equal(gaps.filter(r => r.spans.length === 2).length, 2);
@@ -194,12 +196,53 @@ test('三行样例无版本，保留显式空标签与标签来源缺失', () =>
   assert.deepEqual(Array.from(testData.issues.find(i => i.rule === 'EG-05').steps), [3,4]);
 });
 
-test('首个错误标签前已有缺标或非法值，不冒充已知首错', () => {
+test('GEO-008 缺标跨越第 4 步错误，复检补齐缺标并保留已标错误', () => {
+  const row = name => scan(fixture(name)).rows.find(r => r.name === 'GEO-008');
+  const before = row('inspection'), after = row('rechecked');
+  assert.deepEqual(Array.from(before.gaps), [2, 6, 7]);
+  assert.deepEqual(Array.from(before.afterGaps), [6, 7]);
+  assert.equal(before.err, 4);
+  assert.equal(before.known, false);
+  assert.equal(after.known, true);
+  assert.equal(after.err, 4);
+  assert.equal(after.after, false);
+  assert.deepEqual(Array.from(after.steps, s => s.label), [1, 1, 1, -1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(Array.from(before.steps, s => s.text), Array.from(after.steps, s => s.text));
+});
+
+for (const [name, gold, known, hits] of [
+  ['A 连续缺标', [1, -1, null, null], true, [3, 4]],
+  ['B 首错未定，仍能定位后续缺标', [1, null, -1, null], false, [4]],
+  ['C 无已标错误', [1, null, 1, null], false, []],
+  ['D 全部缺标', [null, null, null], false, []],
+  ['E 有效标签 0 不影响首错定位', [1, 0, -1, 1, null], true, [5]],
+  ['仅已标错误前缺标', [null, 1, -1], false, []],
+  ['错误起于第一步，跨多个错误不重复计数', [-1, null, -1, 0, null], true, [2, 5]],
+  ['首错确定且没有缺标', [1, -1, 1], true, []],
+  ['字符串 -1 不能作为已标错误', [1, '-1', null], false, []],
+]) {
+  test('已标错误后的缺标 · ' + name, () => {
+    const result = scan(jsonl(record({ steps: gold.map((_, i) => '步骤 ' + (i + 1)), gold })));
+    const row = result.rows[0];
+    assert.equal(row.known, known);
+    assert.equal(row.after, hits.length > 0);
+    assert.deepEqual(Array.from(row.afterGaps), hits);
+    const gaps = gold.flatMap((label, i) => label === null ? [i + 1] : []);
+    assert.deepEqual(Array.from(row.gaps), gaps);
+    const issue = result.issues.find(x => x.rule === 'EG-05');
+    assert.deepEqual(Array.from(issue?.steps ?? []), gaps);
+    if (gold.includes('-1')) expectRule(result, 'EG-03', [1]);
+  });
+}
+
+test('首个错误标签前已有缺标或非法值，首错未定仍命中后续空标签', () => {
   const r = scan(jsonl(...[null, '0', 2].map(v => record({
     steps:['第一步','第二步','第三步'], gold:[v, -1, null]
   }))));
   assert.equal(r.rows.length, 3);
-  assert.ok(r.rows.every(row => !row.after && !row.known));
+  assert.ok(r.rows.every(row => row.after && !row.known));
+  for (const row of r.rows) assert.deepEqual(Array.from(row.afterGaps), [3]);
+  expectRule(r, 'EG-03', [2, 3]);
 });
 
 test('文件开头的 BOM 和混合换行不会偏移原始问题行号', () => {

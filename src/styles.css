@@ -595,3 +595,11 @@ body:not(.inspect) #toast.show{max-width:86vw;text-align:center}
 @media(max-width:400px){.practice .btn{font-size:12px;padding-inline:6px}
 .practice{gap:5px}
 }
+
+/* Match counts describe steps. The badge retains the full feedback scope. */
+.matchLine>.row{margin-left:auto}
+.stepMark.vnull.hit{box-shadow:inset 0 -4px var(--teal)}
+.matchNote{padding:7px 10px;border-radius:6px;line-height:1.6;background:var(--pale);color:#175546;overflow-wrap:anywhere}
+.matchNote+.row{margin-top:4px}
+.proofItem>.row{flex-wrap:wrap;gap:2px 6px}
+.proofItem .badge{font-variant-numeric:tabular-nums}

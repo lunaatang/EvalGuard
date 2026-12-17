@@ -59,10 +59,33 @@ function feedback(target, whole = false) {
 function selectedScope() {
   return formInfo.options.find(a => a[0] === layer.querySelector('[name=scope]:checked').value);
 }
+// Feedback always covers all gaps, even when the user found a proof through a narrower filter.
+function feedbackItem(p) {
+  return {
+    uid: p.name || null,
+    line: p.line,
+    problem_group_id: p.group || null,
+    ranges: p.spans,
+    count: p.gaps.length,
+    after_error_ranges: spansOf(p.afterGaps),
+    after_error_count: p.afterGaps.length,
+    first_error_known: p.known,
+    first_recorded_error: p.err || null
+  };
+}
+function feedbackLine(x) {
+  const hit = x.after_error_count ? '命中第 ' + rangesText(x.after_error_ranges) + ' 步' : '未命中';
+  return (x.uid || '无 UID') + ' · 行 ' + x.line + ' · 全部缺标第 ' + rangesText(x.ranges) +
+    ' 步 · 已标错误后' + hit + (x.first_recorded_error && !x.first_error_known ? ' · 首错未定' : '');
+}
+function countAfterErrors(items) {
+  return items.reduce((n, x) => n + x.after_error_count, 0);
+}
 function updateScope() {
-  const [v, t, a] = selectedScope(),
-    multi = v !== 'single';
-  $('preview').innerHTML = `<b>${a.length} 份 · ${len(a)} 步</b>${multi ? '　统一发起核对，原因均待确认。' : ''}<div class="roster">${a.map(x => `<div>${esc(display(x))}　·　第 ${x.range} 步　·　行 ${x.line}</div>`).join('')}</div>`;
+  const [v,, a] = selectedScope(),
+    multi = v !== 'single',
+    items = a.map(feedbackItem);
+  $('preview').innerHTML = `<b>反馈全部缺标　${a.length} 份 · ${len(a)} 步</b>　其中 ${countAfterErrors(items)} 步在已标错误之后。${multi ? '统一发起核对，原因均待确认。' : ''}<div class="roster">${items.map(x => `<div>${esc(feedbackLine(x))}</div>`).join('')}</div>`;
   $('reasonPart').hidden = multi;
   $('noteLabel').textContent = multi ? '本组共用的核对说明（可选，不继承单份备注）' : '给交付人的说明（故意不标时必填）';
   if (formInfo.last) $('note').value = $('note').dataset['draft' + v] ?? (multi ? '' : basket[formInfo.p.uid]?.note || '');
@@ -121,20 +144,16 @@ function payload() {
       status: '待复查',
       items: []
     });
-    map.get(g).items.push({
-      uid: p.name || null,
-      line: p.line,
-      problem_group_id: p.group || null,
-      ranges: p.spans,
-      count: p.gaps.length
-    });
+    map.get(g).items.push(feedbackItem(p));
   }
-  const groups = [...map.values()];
+  const groups = [...map.values()],
+    items = groups.flatMap(g => g.items);
   return {
     ...report,
     exported_at: new Date().toISOString(),
     total_proofs: Object.keys(basket).length,
-    total_unlabeled_steps: groups.flatMap(g => g.items).reduce((n, x) => n + x.count, 0),
+    total_unlabeled_steps: items.reduce((n, x) => n + x.count, 0),
+    total_after_error_steps: countAfterErrors(items),
     groups,
     next: '修复或补充说明后，请重新导入并核对问题。'
   };
@@ -145,13 +164,13 @@ function basketUI() {
     popup('反馈篮', zero('还没有反馈', gaps.length ? '按缺标规律发起核对，也可在证明详情中单独反馈。' : '本批没有可加入反馈篮的缺标步骤。', gaps.length ? btn('summary', '查看缺标分组', 'btn primary') : btn('dismiss', '返回报告', 'btn primary'), 'Inbox'));
     return;
   }
-  popup('反馈篮 · ' + v.groups.length + ' 组', `<div class="help"><b>${v.total_proofs} 份证明 · ${v.total_unlabeled_steps} 步缺标</b>　${dirty ? downloadRequested ? '待确认保存' : '尚未导出' : '已确认保存'}<br>${reportLabel()}<br><span class="mono">${v.report_id} · EG-05</span></div>
-  <div>${v.groups.map(g => `<div class="basketRow"><div class="row between wrap"><b>${esc(g.pattern)} · ${g.items.length} 份</b>${tag(g.reason)}</div><p class="muted">${esc(g.dataset)} · ${splitText(g.split)}　${g.action}</p><p>${esc(g.note)}</p><div class="roster">${g.items.map(x => `<div class="row between"><span>${esc(x.uid || '无 UID')} · 第 ${rangesText(x.ranges)} 步 · 行 ${x.line}</span>${tool('remove:r' + x.line, 'Trash2', '移除第 ' + x.line + ' 行', false, 'ghost')}</div>`).join('')}</div></div>`).join('')}</div>
+  popup('反馈篮 · ' + v.groups.length + ' 组', `<div class="help"><b>${v.total_proofs} 份证明 · ${v.total_unlabeled_steps} 步缺标</b>　其中 ${v.total_after_error_steps} 步在已标错误之后。${dirty ? downloadRequested ? '待确认保存' : '尚未导出' : '已确认保存'}<br>${reportLabel()}<br><span class="mono">${esc(v.report_id)} · EG-05</span></div>
+  <div>${v.groups.map(g => `<div class="basketRow"><div class="row between wrap"><b>${esc(g.pattern)} · ${g.items.length} 份</b>${tag(esc(g.reason))}</div><p class="muted">${esc(g.dataset)} · ${splitText(g.split)}　${esc(g.action)}</p><p>${esc(g.note)}</p><div class="roster">${g.items.map(x => `<div class="row between"><span>${esc(feedbackLine(x))}</span>${tool('remove:r' + x.line, 'Trash2', '移除第 ' + x.line + ' 行', false, 'ghost')}</div>`).join('')}</div></div>`).join('')}</div>
   <p class="muted sm">反馈只在本页暂存。文件包含文件名、标识和备注，不含题目和步骤原文。导出不会发送或修复数据。</p><div id="copymsg" role="status"></div>${downloadRequested && dirty ? '<div class="help row wrap between">请检查下载目录，取消下载时可重新导出。' + btn('saved', '已确认保存', 'btn soft') + '</div>' : ''}`, btn('dismiss', '返回') + btn('copy', i('Copy') + '复制文字') + btn('export', i('Download') + '导出 JSON', 'btn primary'));
 }
 async function copyBasket() {
   const v = payload(),
-    text = [(v.demo ? '【模拟反馈】' : '【缺标反馈】') + v.file_name + ' · ' + vText() + ' · ' + v.report_id + ' · ' + v.generated_at, '请核对 ' + v.total_proofs + ' 份证明的 ' + v.total_unlabeled_steps + ' 个空标签。', ...v.groups.flatMap(g => [g.rule_id + ' · ' + g.dataset + ' · ' + g.split + ' · ' + g.pattern + ' · ' + g.reason + '。' + g.action + ' ' + g.note, ...g.items.map(x => (x.uid || '无 UID') + ' 行 ' + x.line + ' 第 ' + rangesText(x.ranges) + ' 步')]), v.next].join('\n');
+    text = [(v.demo ? '【模拟反馈】' : '【缺标反馈】') + v.file_name + ' · ' + vText() + ' · ' + v.report_id + ' · ' + v.generated_at, '请核对 ' + v.total_proofs + ' 份证明的 ' + v.total_unlabeled_steps + ' 个空标签，其中 ' + v.total_after_error_steps + ' 步在已标错误之后。', ...v.groups.flatMap(g => [g.rule_id + ' · ' + g.dataset + ' · ' + g.split + ' · ' + g.pattern + ' · ' + g.reason + '。' + g.action + ' ' + g.note, ...g.items.map(feedbackLine)]), v.next].join('\n');
   try {
     await navigator.clipboard.writeText(text);
     if ($('copymsg')) $('copymsg').textContent = '已复制反馈文字，尚未发送。';
